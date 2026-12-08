@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<title>767 3rd Ave | Concerto Logistics</title>
+<link rel="icon" id="favicon" type="image/png" href="logo-lion.png">
+<link rel="apple-touch-icon" href="logo-lion.png">
+<script>
+// The lion is solid black, so it disappears against a dark browser tab strip.
+// Swap to the white version when the OS/browser is in dark mode. Done in JS
+// rather than an SVG media query because Safari ignores those entirely.
+(function () {
+  var link = document.getElementById('favicon');
+  if (!link || !window.matchMedia) return;
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(dark) { link.href = dark ? 'logo-lion-dark.png' : 'logo-lion.png'; }
+  apply(mq.matches);
+  // React to the user flipping theme while the tab is open.
+  if (mq.addEventListener) mq.addEventListener('change', function (e) { apply(e.matches); });
+  else if (mq.addListener) mq.addListener(function (e) { apply(e.matches); });   // older Safari
+})();
+</script>
+<style>
+:root {
+  --bg: #F4F3F0; --surface: #FFFFFF; --border: #E2DFD8;
+  --text: #1C1B18; --text-2: #4B4840; --text-3: #8B8680;
+  /* Colours: the page overwrites these from SETTINGS (accent + darkest) at load. */
+  --accent: #F07A2C; --accent-dk: #7A3410; --accent-lt: #FCE2D1; --accent-pale: #FEF2EA; --radius: 8px; --radius-lg: 12px;
+  --s-proj: #FBDAC4; --s-ldg: #F9C7A6; --s-ldd: #F5A570; --s-enr: #F07A2C; --s-inprt: #AF541D; --s-d: #7A3410; --s-ink: #4F220A; --s-hoist: #F7B68B;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', 'Bahnschrift', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; }
+.shell { max-width: 1400px; margin: 0 auto; padding: 20px 24px 60px; }
+.sub { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+h1 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.date-pill { display: inline-block; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 500; color: var(--text-2); }
+.panel { display: none; }
+.panel.on { display: block; }
+.mc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; }
+.mc .lbl { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.mc .val { font-size: 32px; font-weight: 600; line-height: 1; }
+.mc .vsub { font-size: 11px; color: var(--text-3); margin-top: 5px; }
+.tabs { display: flex; gap: 2px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); padding: 3px; border-radius: var(--radius); width: fit-content; }
+.tab { padding: 6px 14px; font-size: 12px; font-weight: 500; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--text-2); font-family: inherit; transition: background .12s, color .12s; }
+.tab:hover { background: var(--bg); color: var(--text); }
+.tab.on { background: var(--accent); color: #fff; }
+.tw { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; overflow-x: auto; background: var(--surface); margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th { text-align: left; padding: 8px 10px; color: var(--text-3); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); background: var(--bg); white-space: nowrap; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+/* Internal ("staff") columns — hidden until the PIN is entered.
+   Appended at the END of the table on purpose: the mobile rules below target
+   columns by nth-child, so inserting mid-table would shift every index. */
+.staff-col { display: none; }
+body.staff-mode .staff-col { display: table-cell; }
+#staff-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; margin-left:6px;
+             border:1px solid var(--border); background:var(--surface); border-radius:99px;
+             font-size:10px; font-weight:600; color:var(--text-2); cursor:pointer;
+             font-family:inherit; line-height:1.6; }
+body.staff-mode #staff-btn { border-color:var(--accent); color:var(--accent); }
+#staff-pin { display:none; width:74px; margin-left:6px; padding:3px 8px; border:1px solid var(--border);
+             border-radius:99px; font-size:10px; font-family:inherit; text-align:center; }
+#staff-pin.on { display:inline-block; }
+
+/* "+EXTRA" badge in the Units column — extra parts, mockups, or items pulled
+   from another container. Tap or hover for the detail. */
+.extra-tag { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 3px;
+             background: var(--accent-pale); color: var(--s-inprt); border: 1px solid var(--s-proj);
+             font-size: 8px; font-weight: 700; letter-spacing: .04em;
+             cursor: pointer; white-space: nowrap; vertical-align: middle; }
+.extra-tag:hover, .extra-tag:focus { background: var(--accent-lt); outline: none; }
+
+/* Next-up row in the container schedule */
+/* Delivered containers: dim the row data, but not CTN #, status or +EXTRA/notes. */
+#ctn tbody tr.del-row > td:not(.c-num):not(.c-status):not(.c-units):not(.c-floor),
+#ctn tbody tr.del-row .fl-txt,
+#ctn tbody tr.del-row .u-txt,
+#ctn tbody tr.del-row .num-txt { opacity: .5; }
+#ctn tbody tr.next-up-row > td { background: var(--accent-pale); font-weight: 500; }
+#ctn tbody tr.next-up-row > td:first-child { box-shadow: inset 3px 0 0 var(--s-enr); }
+
+/* --- Building matrix: frozen floor column + sticky mirror scrollbar --- */
+
+/* Floor labels stay pinned while the grid scrolls sideways. Needs an opaque
+   background so the unit cards pass underneath rather than showing through. */
+#bldg-grid .bm-floor-lbl,
+#bldg-grid thead th:first-child {
+  position: sticky; left: 0; z-index: 3;
+  background: var(--bg);
+  box-shadow: 6px 0 6px -4px rgba(0,0,0,.10);
+}
+
+/* A second scrollbar above the grid, pinned to the top of the viewport.
+   Needs an explicit height, or the bar has no room to draw. overflow-x is
+   'scroll' not 'auto' so the track is always visible rather than fading out. */
+#bldg-scroll-top {
+  overflow-x: scroll; overflow-y: hidden;
+  height: 18px;
+  position: sticky; top: 0; z-index: 4;
+  background: var(--bg);
+  margin-bottom: 6px;
+  scrollbar-width: auto;                         /* Firefox — 'thin' is hard to grab */
+  scrollbar-color: #7C8A99 rgba(0,0,0,.10);
+}
+#bldg-scroll-spacer { height: 1px; }
+/* Chunky, always-on thumb. -webkit-appearance:none stops macOS from using its
+   overlay style, which fades out and is what made the grab bar disappear. */
+#bldg-scroll-top::-webkit-scrollbar { height: 16px; -webkit-appearance: none; }
+#bldg-scroll-top::-webkit-scrollbar-track {
+  background: rgba(0,0,0,.10); border-radius: 8px;
+}
+#bldg-scroll-top::-webkit-scrollbar-thumb {
+  background: #7C8A99; border-radius: 8px;
+  border: 3px solid var(--bg);                   /* inset so it reads as a pill */
+  min-width: 60px;                               /* never shrink to a sliver */
+}
+#bldg-scroll-top::-webkit-scrollbar-thumb:hover  { background: #5E6B78; }
+#bldg-scroll-top::-webkit-scrollbar-thumb:active { background: #47535E; }
+
+/* The grid's own scrollbar at the bottom — same treatment as the mirror above
+   so the two read as one control. */
+#bldg-grid {
+  scrollbar-width: auto;
+  scrollbar-color: #7C8A99 rgba(0,0,0,.10);
+}
+#bldg-grid::-webkit-scrollbar { height: 16px; -webkit-appearance: none; }
+#bldg-grid::-webkit-scrollbar-track { background: rgba(0,0,0,.10); border-radius: 8px; }
+#bldg-grid::-webkit-scrollbar-thumb {
+  background: #7C8A99; border-radius: 8px;
+  border: 3px solid var(--bg);
+  min-width: 60px;
+}
+#bldg-grid::-webkit-scrollbar-thumb:hover  { background: #5E6B78; }
+#bldg-grid::-webkit-scrollbar-thumb:active { background: #47535E; }
+
+/* Hoist units (suffix 50 / 51) — outline the whole unit card */
+.bm-card.bm-hoist { outline: 2px solid var(--s-hoist); outline-offset: -2px; }
+
+/* Building-matrix unit preview (hover on desktop, tap on mobile) */
+.bmp { position: fixed; z-index: 9999; display: none; background: var(--surface); border: 1px solid var(--border);
+       border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,.16); padding: 10px 12px; font-size: 11px;
+       line-height: 1.5; min-width: 160px; max-width: 240px; pointer-events: none; }
+.bmp.on { display: block; }
+.bmp-id { font-size: 13px; font-weight: 700; margin-bottom: 7px; letter-spacing: .02em; }
+.bmp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.bmp-row + .bmp-row { margin-top: 3px; }
+.bmp-lbl { color: var(--text-3); white-space: nowrap; }
+.bmp-val { font-weight: 600; text-align: right; }
+.bmp-pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+.bmp-sep { border-top: 1px solid var(--border); margin: 7px 0 6px; }
+.bm-cell[data-uid] { cursor: pointer; }
+
+/* Narrow column with rotated (bottom-to-top) header — keeps Port Arrival and Delivery tight */
+/* The rotated label is taller than a normal header cell, so the row needs an
+   explicit height — without it the text overflows past the table's top border. */
+#ctn thead th { height: 76px; vertical-align: bottom; background: var(--surface); color: var(--text); border-bottom: 2px solid var(--border); }
+#ctn th.vhdr { padding: 0 4px 8px; width: 1%; vertical-align: bottom; text-align: center; }
+#ctn th.vhdr > span { writing-mode: vertical-rl; transform: rotate(180deg);
+                      display: inline-block; white-space: nowrap; line-height: 1;
+                      letter-spacing: .06em; }
+#ctn td.vcol { padding-left: 4px; padding-right: 4px; width: 1%; text-align: center; }
+/* Extra breathing room to the left of this column */
+#ctn th.gapl, #ctn td.gapl { padding-left: 24px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #F9F8F5; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.nu-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 4px; border-bottom:1px solid var(--border); }
+.nu-row:last-child { border-bottom:none; }
+.nu-date { font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0; }
+.nu-tag { font-weight:400; color:var(--text-3); font-size:10px; }
+.nu-info { font-size:11px; font-weight:600; color:var(--text); white-space:nowrap; text-align:right; }
+.nu-slabel { font-size:10px; font-weight:500; }
+.nu-days { display:none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(0,0,0,.12); }
+/* Hollow, matching .bm-ktype-proj on the unit cards */
+.d-PROJ  { background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: none; }
+.d-LDG   { background: var(--s-ldg); }
+.d-LDD   { background: var(--s-ldd); }
+.d-ENR   { background: var(--s-enr); }
+.d-INPRT { background: var(--s-inprt); }
+.d-D     { background: var(--s-d); }
+.d-HOLD  { background: #9A9A94; }
+.route-pipeline { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 16px; }
+.rp-step { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 64px; }
+.rp-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 4px; }
+/* Pipeline icons: no circle, full 24px at every screen size */
+.rp-icon.rp-plain { background: none; border-radius: 0; width: auto; height: auto; }
+.rp-icon.rp-plain svg { width: 24px; height: 24px; }
+.rp-line { flex: 1; height: 2px; background: var(--border); }
+.rp-name { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; text-align: center; }
+.rp-val  { font-size: 16px; font-weight: 700; color: var(--text); }
+/* No panel fill — the page background shows between the white unit cards so
+   they read as distinct tiles (matches 1010 Church). */
+.bldg-section { background: transparent; border: none; padding: 0; margin-bottom: 16px; }
+.leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; color: var(--text-2); align-items: center; }
+.leg-i { display: flex; align-items: center; gap: 5px; }
+/* Building matrix table */
+.bldg-matrix { border-collapse: separate; border-spacing: 3px; font-size: 10px; }
+.bldg-matrix thead th { font-size: 8px; font-weight: 600; color: var(--text-3); text-align: center; padding: 3px 1px; background: transparent; border: none; white-space: nowrap; width: 44px; }
+.bldg-matrix td { border: none; padding: 0; text-align: center; vertical-align: top; }
+.bm-floor-lbl { width: 52px; min-width: 52px; padding: 4px 4px 3px; background: transparent; vertical-align: top !important; }
+.bm-fl-num { font-size: 15px; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 2px; }
+.bm-fl-row { display: flex; justify-content: center; gap: 3px; font-size: 8px; color: var(--text-2); margin-bottom: 1px; }
+.bm-fl-lbl { font-weight: 700; color: var(--text-3); }
+.bm-fl-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 3px; }
+.bm-fl-bar div { height: 100%; border-radius: 2px; }
+.bm-fl-pct { text-align: center; font-size: 9px; font-weight: 700; color: var(--text-2); }
+.bm-cell { padding: 0; cursor: default; }
+.bm-card { display: flex; flex-direction: column; align-items: stretch; padding: 4px 3px 3px; border-radius: 5px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.08); width: 44px; height: 54px; box-sizing: border-box; }
+.bm-card-id { font-size: 8px; font-weight: 700; color: var(--text); text-align: center; padding-bottom: 2px; margin-bottom: 2px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-ktype { font-size: 7px; font-weight: 600; border-radius: 3px; padding: 2px 2px; text-align: center; letter-spacing: .01em; flex: 1; display: flex; align-items: center; justify-content: center; line-height: 1.2; word-break: break-all; }
+.bm-ktype-proj { background: transparent; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); font-weight: 400; }
+.bm-ktype-na { background: #EBEBEB; color: #aaa; }
+.bm-ktype-nosched { color: #6E6E68; font-weight: 500; }
+.bm-ktype-tbd { color: #A8A8A2; font-weight: 400; }
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.form-group label { display: block; font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); font-family: inherit; font-size: 12px; color: var(--text); }
+.form-group textarea { resize: vertical; min-height: 70px; }
+.form-group.full { grid-column: 1 / -1; }
+.btn-submit { background: var(--accent); color: #fff; border: none; padding: 8px 20px; border-radius: var(--radius); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-submit:hover { opacity: .88; }
+
+/* ── PHONE HELD SIDEWAYS (roughly 860 x 400) ──────────────────────────────
+   Landscape phones are ~860px wide, so they fall past the 700px mobile
+   breakpoint and get the full desktop layout — which assumes a tall window.
+   You rotate the phone to see MORE of the schedule, so this keeps every
+   column and instead strips back the surrounding furniture, which is what
+   was eating the 400px of height. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .shell { padding: 10px 12px 32px; }
+
+  /* Header down to one compact line */
+  .topbar { margin-bottom: 10px; padding-bottom: 8px; }
+  .topbar h1 { font-size: 14px; }
+  .topbar img { height: 24px !important; }
+  .shell > div:first-child { padding: 4px 0 0 !important; }
+  .shell > div:first-child img { height: 26px !important; }
+
+  /* The donut and unit-status cards are fixed-width and can't shrink, so they
+     force the row wide. Neither is needed when you're after the schedule. */
+  #mini-matrix-card { display: none !important; }
+  #ctn > div[style*="display:flex"] > div:has(canvas) { display: none !important; }
+
+  /* Remaining cards tighter */
+  .mc { padding: 7px 10px; }
+  .mc .val { font-size: 16px; }
+  .rp-icon { width: 20px; height: 20px; font-size: 10px; }
+  .rp-icon svg { width: 12px; height: 11px; }
+  .rp-val { font-size: 13px; }
+  .rp-name { font-size: 8px; }
+
+  /* Denser table so more columns land on screen before you have to scroll */
+  table { font-size: 10px; }
+  th { padding: 5px 6px; font-size: 9px; }
+  td { padding: 4px 6px; }
+
+  /* Rotated headers need less height when the viewport is this short */
+  #ctn thead th { height: 60px; }
+
+  /* The matrix mirror scrollbar is still useful here — keep it visible */
+  #bldg-scroll-top { display: block; }
+}
+
+@media (max-width: 700px) {
+  .shell { padding: 12px 10px 40px; }
+  .topbar { flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .topbar-right { display: none !important; }
+  .topbar-left h1 { font-size: 14px; line-height: 1.3; }
+  /* Tabs become a 2x2 grid: Schedule | Matrix / Damages | Shared Documents.
+     display:contents dissolves the two .tabs wrappers so all four tabs
+     become direct children of the grid. */
+  .tab-bar { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .tab-bar > .tabs { display: contents; }
+  .tab-bar .tabs .tab {
+    width: 100%; margin: 0 !important; box-sizing: border-box; min-height: 40px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 8px 6px; font-size: 11px; line-height: 1.2; white-space: normal;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  }
+  .tab-bar .tabs .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #ctn > div[style*="display:flex"] { flex-direction: column !important; gap: 8px !important; }
+  #ctn > div[style*="display:flex"] > * { width: 100% !important; flex-shrink: unset !important; }
+  #next-up-card { order: -1; }
+  #mini-matrix-card { display: none !important; }
+  .nu-date { font-size: 11px !important; }
+  .nu-slabel { display: none !important; }
+  .nu-days { display: none !important; }
+  .nu-info { font-size: 10px !important; }
+  /* Route pipeline — compact on mobile, icon + number only */
+  .route-pipeline { flex-wrap: nowrap; gap: 0; padding: 8px 4px; }
+  .rp-step { flex: 1; min-width: 0; }
+  .rp-line { display: none; }
+  .rp-icon { width: 18px; height: 18px; font-size: 9px; margin-bottom: 2px; }
+  .rp-name { display: none; }
+  .rp-val  { font-size: 12px; font-weight: 700; }
+  .tw { overflow-x: unset; }
+  th { padding: 6px 8px; font-size: 9px; }
+  td { padding: 5px 8px; font-size: 10px; }
+  /* Columns are targeted by CLASS, not nth-child, so adding, removing or
+     reordering a column can never silently blank the wrong one on phones.
+     Kept on mobile: CTN#, Status, Ctnr Code, Delivery, Confirmed?, Floor, Units */
+  #ctn .c-loadwk, #ctn .c-loaddate, #ctn .c-port, #ctn .c-pdays, #ctn .c-dtime,
+  #ctn .c-qty { display: none; }
+  #ctn .c-code { font-size: 8px !important; padding: 4px 4px !important; }
+  #ctn .c-floor, #ctn .c-units { font-size: 9px !important; padding: 4px 4px !important; }
+  /* Internal view on a phone: let the extra columns scroll instead of overflow */
+  body.staff-mode #ctn .tw { overflow-x: auto; }
+  #bldg-grid { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Phones scroll the grid by touch — the mirror bar is just clutter there. */
+  #bldg-scroll-top { display: none !important; }
+  .form-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ══════════════════════ PRINT REPORT ══════════════════════
+   Sections are chosen by printReport(), not by whichever tab happens to be
+   open, and the page size is injected per print into #print-page-rule. */
+
+#print-head, #print-bldg, .print-sec { display: none; }
+
+.print-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+  margin-left: 6px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 99px; font-size: 10px; font-weight: 600; color: var(--text-2);
+  cursor: pointer; font-family: inherit; line-height: 1.6;
+}
+.print-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* TOP LEVEL ON PURPOSE. Chrome only honours the `size` descriptor on a
+   top-level @page rule - nested inside @media print it is ignored and the
+   printer's own default paper wins, which is what silently forced Letter
+   portrait and clipped the matrix. printReport() appends a later top-level
+   rule that overrides this one. */
+@page { size: letter portrait; margin: 11mm 9mm; }
+
+@media print {
+  /* Status colours are the entire point of the matrix. */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #fff !important; }
+  .shell { max-width: none !important; padding: 0 !important; }
+
+  /* Screen chrome that never belongs on paper. */
+  .tab-bar, #staff-btn, #staff-pin, #ctn-copy, .print-btn,
+  #bldg-scroll-top, #btn-top-down, #btn-bottom-up,
+  #mini-matrix-card, #bldg-mobile-note { display: none !important; }
+
+  #dmg, #cs, #ctn, #bldg { display: none !important; }
+  body.print-ctn  #ctn  { display: block !important; }
+  body.print-bldg #bldg { display: block !important; }
+  body.print-ctn.print-bldg #bldg { break-before: page; }
+
+  #print-head, .print-sec { display: block !important; }
+  #print-head { font-size: 9pt; color: #555; margin: 2px 0 10px; }
+  #print-head span + span::before { content: " \00b7 "; }
+  .print-sec {
+    font-size: 11pt; font-weight: 700; letter-spacing: .02em;
+    margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid #333;
+  }
+
+  /* ── Container schedule ─────────────────────────────────────
+     Portrait letter is ~748 CSS px inside the margins, just above the 700px
+     mobile breakpoint, so class-based column hiding stays off. Re-assert it
+     anyway, then restore staff-only columns exactly as the current view has
+     them - that is what makes the printout mirror the screen. */
+  #ctn th, #ctn td { display: table-cell !important; }
+  #ctn .staff-col { display: none !important; }
+  body.staff-mode #ctn .staff-col { display: table-cell !important; }
+
+  #sum-row { flex-wrap: wrap !important; gap: 8px !important; break-inside: avoid; }
+  #sum-row > * { flex: 1 1 210px !important; min-width: 0 !important; }
+  .route-pipeline { break-inside: avoid; overflow: visible !important; }
+  #ctn .tw { overflow: visible !important; }
+  #ctn table { font-size: 7.2pt !important; }
+  #ctn thead { display: table-header-group; }
+  #ctn tbody tr { break-inside: avoid; }
+  #ctn th, #ctn td { padding: 3px 4px !important; }
+  .note-bar { break-inside: avoid; }
+
+  /* ── Building matrix ────────────────────────────────────────
+     Scaled onto a single sheet - 11x17 when letter would shrink it too far.
+     transform, not zoom: zoom confuses pagination. */
+  /* Matrix-only print: every pixel above the grid comes straight out of the
+     matrix scale, so drop the brand strip and tighten the topbar (~95px back). */
+  body.print-bldg:not(.print-ctn) .shell > div:first-child { display: none !important; }
+  body.print-bldg:not(.print-ctn) .topbar { margin-bottom: 4px !important; padding-bottom: 0 !important; }
+  body.print-bldg:not(.print-ctn) .topbar img { height: 30px !important; }
+  body.print-bldg:not(.print-ctn) #print-head { margin: 0 0 6px !important; }
+  body.print-bldg:not(.print-ctn) .print-sec { margin-bottom: 5px !important; }
+  #bldg .leg { break-inside: avoid; margin-bottom: 8px !important; }
+  #bldg-grid { overflow: visible !important; display: block !important; }
+  #bldg-grid > table { display: none !important; }
+
+  #print-bldg { display: block !important; }
+  /* The frozen floor column is a scrolling affordance, and sticky positioning
+     derails pagination. */
+  #print-bldg .bm-floor-lbl,
+  #print-bldg thead th:first-child {
+    position: static !important; box-shadow: none !important;
+  }
+  /* The wrapper carries the SCALED footprint. A bare transform leaves the
+     original 2784px box in the layout and spills blank pages after it. */
+  .print-bm-scale { break-inside: avoid; overflow: hidden; }
+  .print-bm-scale > table { margin: 0 !important; }
+}
+/* ===== LOOK-V2 START (options 1, 2, 3, 7). To revert: delete everything from here to LOOK-V2 END. ===== */
+/* 1. Square corners instead of rounded cards and pills (circles/dots left alone) */
+:root { --radius: 2px; --radius-lg: 2px; }
+.mc, .tw, .tabs, .tab, .route-pipeline, .date-pill, .bdg, .badge, .extra-tag, .bmp-pill, .btn-submit, .btn-export, .mm-btn,
+[style*="border-radius:var(--radius-lg)"], [style*="border-radius: var(--radius-lg)"], [style*="border-radius:var(--radius)"],
+[style*="border-radius:99px"], [style*="border-radius: 99px"], [style*="border-radius:20px"],
+[style*="border-radius:8px"], [style*="border-radius: 8px"], [style*="border-radius:6px"], [style*="border-radius: 6px"] { border-radius: 2px !important; }
+/* 2. Copy / print / view buttons as plain text links; status badges stay as square tags */
+#ctn-copy, .print-btn, #staff-btn { background: none !important; border: none !important; border-radius: 0 !important; padding: 2px 4px !important; text-decoration: underline; text-underline-offset: 3px; }
+/* 3. Normal-case headings instead of tiny spaced-out capitals (table headers unchanged) */
+.mc .lbl, .rp-name, div[style*="text-transform:uppercase"] { text-transform: none !important; letter-spacing: normal !important; }
+.mc .lbl { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.rp-name { font-size: 11px; }
+div[style*="text-transform:uppercase"][style*="font-size:10px"] { font-size: 13px !important; font-weight: 700 !important; color: var(--text) !important; }
+/* 7. Denser tables, more space between sections (desktop screens only; phone and print unchanged) */
+@media screen and (min-width: 900px) {
+  td { padding: 5px 8px; }
+  th { padding-left: 8px; padding-right: 8px; }
+  .mc { padding: 10px 12px; }
+  .metrics, .route-pipeline { margin-bottom: 28px; }
+  .tw { margin-bottom: 24px; }
+}
+/* ===== LOOK-V2 END ===== */
+/* ===== LOOK-V2D START (option 9). To revert: restore the .bak-lookv2d backup (the ETA note was also moved below the table). ===== */
+/* 9. Notes as plain small text under the table, no box */
+.eta-note, .note-bar { background: none !important; border: none !important; border-radius: 0 !important; padding: 2px 0 !important; margin: 0 0 6px !important; font-size: 11px; color: var(--text-3); text-align: left; }
+.eta-note { color: #D01C1F !important; text-align: center !important; }   /* ETA note sits above the table, in the site's red */
+/* ===== LOOK-V2D END ===== */
+/* ===== DESLOP START (Oct 22 de-slop list). Revert: restore *.bak-deslop ===== */
+/* G5: tabs as separate bordered buttons; the active one is filled */
+.tabs { background: none !important; border: none !important; padding: 0 !important; gap: 6px !important; }
+.tab, .tab-bar .tabs .tab { background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 2px !important; padding: 6px 14px !important; color: var(--text-2) !important; }
+.tab:hover { border-color: var(--accent) !important; color: var(--text) !important; }
+.tab.on, .tab-bar .tabs .tab.on { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; font-weight: 600 !important; }
+/* C4: no status dot before CTN # (status column already says it) */
+#ctn td.c-num .dot { display: none !important; }
+/* C7: normal text colour in the schedule instead of light grey */
+#ctn tbody td[style*="color:var(--text-3)"] { color: var(--text) !important; }
+/* C9: next-up row keeps its fill, loses the left accent bar */
+#ctn tbody tr.next-up-row > td:first-child { box-shadow: none !important; }
+/* D2: field labels in normal case */
+#dmg label { text-transform: none !important; letter-spacing: normal !important; font-size: 11px !important; }
+/* D4: report date as plain text */
+#dmg .date-pill { background: none !important; border: none !important; padding: 0 !important; color: var(--text) !important; font-weight: 600 !important; }
+/* Mobile unit numbers: phone browsers (iOS Safari, Chrome Android) auto-enlarge text in wide
+   table columns such as the unit lists. Turn that "text autosizing" off so the sizes set here are used. */
+html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Schedule tables: one line per row on both sites (scroll sideways for long unit lists) */
+#ctn .tw td { white-space: nowrap; }
+/* BOOK flag next to the delivery date: outline tag, same height as the date text, tapered right end */
+.book-tag { display: inline-block; line-height: 0; cursor: pointer; vertical-align: -2px; margin: 0 4px 0 5px; }
+.book-tag:focus { outline: none; }
+.book-tag svg { display: block; overflow: visible; }
+.book-tag .bt-o { fill: var(--accent); }
+.book-tag .bt-i { fill: #fff; }
+.book-tag path { fill: var(--accent); }
+/* Container codes in bold */
+#ctn .tw td.c-code { font-weight: 600; }
+/* ===== DESLOP END ===== */
+/* +EXTRA shortens to +E on phones */
+.extra-tag .x-short { display: none; }
+@media (max-width: 700px) { .extra-tag .x-full { display: none; } .extra-tag .x-short { display: inline; } }
+/* BOOK tag in the Next Up card, sized to the date line */
+.book-tag.nu-book { vertical-align: -2px; margin: 0 4px 0 6px; }
+/* PIN pop-up on phones: 16px field (no iOS zoom), big buttons */
+#pin-sheet { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.35);
+  align-items: flex-start; justify-content: center; padding-top: 18vh; }
+#pin-sheet.open { display: flex; }
+#pin-sheet .ps-card { width: min(260px, calc(100% - 32px)); box-sizing: border-box; background: var(--surface, #fff);
+  border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+#pin-sheet #staff-pin { display: block !important; width: 100%; box-sizing: border-box; margin: 0 0 12px;
+  font-size: 16px; padding: 10px 12px; border-radius: 8px; letter-spacing: .2em; }
+#pin-sheet #staff-pin:focus { outline: none; border-color: var(--accent); }
+#pin-sheet .ps-btns { display: flex; gap: 8px; }
+#pin-sheet .ps-btns button { flex: 1; height: 40px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface, #fff); color: var(--text); }
+#pin-sheet .ps-btns .ps-cancel { flex: 0 0 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+#pin-sheet .ps-btns .ps-go { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media print { #pin-sheet { display: none !important; } }
+/* Phones: drop Transit Performance and the Container Status ring to cut scrolling */
+@media (max-width: 700px) { .m-hide { display: none !important; } }
+/* Copy icon in the Next Up card header */
+#nu-copy { display: inline-flex; align-items: center; justify-content: center; padding: 2px; margin: -2px;
+  border: 0; background: none; color: var(--text-3); cursor: pointer; }
+#nu-copy:hover, #nu-copy.done { color: var(--text); }
+#nu-copy:focus { outline: none; }
+@media print { #nu-copy { display: none !important; } }
+/* Desktop: Next Up capped so it doesn't stretch; Unit Status card takes the spare width */
+@media (min-width: 701px) and (min-height: 561px) {
+  #sum-row #next-up-card { flex: 0 1 460px !important; min-width: 0 !important; }
+  #sum-row #mini-matrix-card { flex: 1 1 auto !important; }
+}
+/* Service order schedule (Damages/Service Orders tab) */
+#so-sched thead th { background: var(--surface); color: var(--text); border-bottom: 2px solid var(--border); }
+#so-sched td { white-space: nowrap; font-size: 10px; }
+#so-sched td.so-num { font-weight: 700; font-size: 11px; }
+#so-sched .tw { overflow-x: auto; }
+#so-sched tr.so-closed > td:not(.so-sts) { opacity: .5; }
+#so-sched tr.so-ccm > td { font-weight: 700; }
+</style>
+</head>
+<script src="config.js"></script>
+<body>
+<div class="shell">
+
+<!-- CLIENT BRAND -->
+<div style="text-align:center;padding:14px 0 4px;">
+  <img id="client-logo" src="logo-dandamudi.png" alt="Dandamudi's Inc" style="height:52px;object-fit:contain;" onerror="this.style.display='none'">
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left" style="display:flex;align-items:center;gap:14px;">
+    <img id="company-logo" src="logo-lion.png" alt="" style="height:56px;width:56px;object-fit:contain;flex-shrink:0;" onerror="this.style.display='none'">
+    <div>
+      <h1 id="site-title">767 3rd Ave | Concerto Logistics</h1>
+      <div id="site-sub" style="font-size:11px;color:var(--text-3);margin-top:2px;">Concerto Millwork Dashboards | for stakeholder communication</div>
+      <div class="sub"><em id="updated-stamp">Updated —</em></div>
+    </div>
+  </div>
+  <div class="topbar-right" style="display:flex;align-items:center;gap:14px;">
+    <img id="partner-logo" src="logo-210.png" alt="210 Design House" style="height:36px;object-fit:contain;" onerror="this.style.display='none'">
+    <div style="text-align:right;">
+      <span class="date-pill" id="today-pill"></span>
+      <div style="font-size:10px;color:var(--text);margin-top:4px;letter-spacing:.05em;" id="today-week"></div>
+    </div>
+  </div>
+</div>
+
+<div id="print-head"><span id="print-when"></span><span id="print-view"></span></div>
+<!-- TABS -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+  <div class="tab-bar" style="display:flex;align-items:center;gap:8px;">
+    <div class="tabs" style="margin-bottom:0;">
+      <button class="tab on" onclick="sw('ctn',this)">Container Schedule</button>
+      <button class="tab" onclick="sw('bldg',this)">Building Matrix</button>
+      <button class="tab" id="tab-dmg" onclick="sw('dmg',this)">Damages/Service Orders</button>
+    </div>
+    <div class="tabs" style="margin-bottom:0;">
+      <a id="share-link" href="#" target="_blank" class="tab" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0;opacity:.75"><path d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm5.5 1.5v2a1 1 0 0 0 1 1h2L9.5 1.5z"/></svg>Shared Documents</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTAINER SCHEDULE ===== -->
+<div id="ctn" class="panel on">
+  <div class="print-sec" id="print-sec-ctn">Container Schedule</div>
+  <div id="sum-row" style="display:flex;gap:10px;margin-bottom:16px;align-items:stretch;width:100%;">
+
+    <!-- Metric cards + transit perf -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0;">
+      <div class="mc" style="margin:0;">
+        <div class="lbl">Total Containers</div>
+        <div class="val" id="m-total">&#8212;</div>
+        <div class="vsub" id="m-total-sub">Apartment tower</div>
+      </div>
+      <div class="mc" style="margin:0;">
+        <div class="lbl">Units Delivered</div>
+        <div class="val" style="color:var(--accent);" id="m-del">—</div>
+        <div class="vsub" id="m-del-sub">of 577</div>
+      </div>
+      <div class="mc m-hide" style="margin:0;grid-column:1/-1;padding:12px 16px;">
+        <div class="lbl" style="margin-bottom:8px;">Transit Performance</div>
+        <div id="transit-perf-table"></div>
+      </div>
+    </div>
+
+    <!-- Donut -->
+    <div class="m-hide" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;gap:10px;">
+      <div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Container Status</div>
+      <canvas id="status-chart" width="160" height="160"></canvas>
+      <div id="donut-legend" style="display:flex;flex-direction:column;gap:4px;width:100%;padding:0 4px;"></div>
+    </div>
+
+    <!-- Mini matrix -->
+    <div id="mini-matrix-card" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:8px 14px;display:flex;flex-direction:column;align-items:center;flex-shrink:0;min-width:320px;">
+      <div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Unit Status</div>
+      <div id="mini-matrix-grid" style="flex:1;width:100%;display:flex;align-items:stretch;justify-content:center;min-height:0;margin-bottom:16px;"></div>
+    </div>
+
+    <!-- Next Up -->
+    <div id="next-up-card" style="flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 16px;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Next Up</div>
+        <button id="nu-copy" type="button" onclick="copyNextUp(this)" title="Copy these deliveries for an email" aria-label="Copy Next Up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      </div>
+      <div id="next-up-list" style="flex:1;"></div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="route-pipeline">
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><path d="M2 21V11l5 3v-3l5 3v-3l5 3V3h4v18Z M6 16.5h2v2H6Z M10.5 16.5h2v2h-2Z M15 16.5h2v2h-2Z"></path></svg></div><div class="rp-name">Factory</div><div id="rp-PROJ" class="rp-val"></div></div>
+    <div class="rp-line"></div>
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><g stroke="#fff" stroke-width=".4" stroke-linejoin="round"><path d="M1.5 5.5L8.5 2L21 8.25L14 11.75Z"></path><path d="M1.5 5.5L14 11.75V19.75L1.5 13.5Z M4.6 8.25l.6.3v5.4l-.6-.3Z M7.85 9.87l.6.3v5.4l-.6-.3Z M11.1 11.5l.6.3v5.4l-.6-.3Z"></path><path d="M14 11.75L21 8.25V16.25L14 19.75Z M15.2 12.3L19.8 10V15.6L15.2 17.9Z"></path><path d="M17.2 13.9L19.2 12.9V15.3L17.2 16.3Z"></path><path d="M14 11.75L17.5 13.5V21.5L14 19.75Z"></path><path d="M4 17.5L0.6 15.8V20.3L4 22Z"></path><path d="M4 17.5L7.4 15.8V20.3L4 22Z"></path><path d="M4 17.5L0.6 15.8L4 14.1L7.4 15.8Z M1.9 15l.6-.3 3.6 1.8-.6.3Z"></path><path d="M9.5 19.3L6 17.55V21.55L9.5 23.3Z"></path><path d="M9.5 19.3L13 17.55V21.55L9.5 23.3Z"></path><path d="M9.5 19.3L6 17.55L9.5 15.8L13 17.55Z M7.5 16.85l.6-.3 3.6 1.8-.6.3Z"></path></g></svg></div><div class="rp-name">Loading</div><div id="rp-LDG" class="rp-val"></div></div>
+    <div class="rp-line"></div>
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><g stroke="#fff" stroke-width=".4" stroke-linejoin="miter" transform="translate(0 2)"><path d="M1.5 5.5L8.5 2L21 8.25L14 11.75Z"></path><path d="M1.5 5.5L14 11.75V19.75L1.5 13.5Z M4.33 8.115l.6.3v5.6l-.6-.3Z M7.45 9.675l.6.3v5.6l-.6-.3Z M10.58 11.24l.6.3v5.6l-.6-.3Z"></path><path d="M14 11.75L21 8.25V16.25L14 19.75Z M17.35 11.275l.3-.15v5.6l-.3.15Z M15.7 12.1l.35-.175v5.6l-.35.175Z M19 10.45l.35-.175v5.6l-.35.175Z"></path></g></svg></div><div class="rp-name">Loaded</div><div id="rp-LDD" class="rp-val"></div></div>
+    <div class="rp-line"></div>
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><path d="M10.52 1h2.96l.29 1.31h-3.54Z"></path><path d="M5.67 2.88h12.66v.97h-.69v1.43H6.24V3.85h-.57Z M6.81 4.02h1.31v.74H6.81Z M8.69 4.02H10v.74H8.69Z M10.52 4.02h1.25v.74h-1.25Z M12.37 4.02h1.23v.74h-1.23Z M14.17 4.02h1.25v.74h-1.25Z M15.93 4.02h1.26v.74h-1.26Z"></path><path d="M4.36 5.85h15.28v1.2l-.86.79H5.22l-.86-.79Z"></path><path d="M3.79 8.47H6.58V11.26H3.79Z"></path><path d="M3.79 11.83H6.58V14.2H3.79Z"></path><path d="M7.21 8.47H10V11.26H7.21Z"></path><path d="M7.21 11.83H10V13.9H7.21Z"></path><path d="M10.63 8.47H13.43V11.26H10.63Z"></path><path d="M10.63 11.83H13.43V13.85H10.63Z"></path><path d="M14.05 8.47H16.85V11.26H14.05Z"></path><path d="M14.05 11.83H16.85V13.9H14.05Z"></path><path d="M17.47 8.47H20.21V11.26H17.47Z"></path><path d="M17.47 11.83H20.21V14.2H17.47Z"></path><path d="M2.54 15.25Q12 13.31 21.46 15.25Q20.6 18 19.92 21.4Q15.5 21.9 12 23Q8.5 21.9 3.96 21.4Q3.4 18 2.54 15.25Z"></path><path d="M12 13.9V23.2" stroke="#fff" stroke-width=".6"></path><ellipse cx="9.09" cy="17.13" rx=".6" ry=".4" transform="rotate(50 9.09 17.13)" fill="#fff"></ellipse><ellipse cx="14.91" cy="17.13" rx=".6" ry=".4" transform="rotate(-50 14.91 17.13)" fill="#fff"></ellipse></svg></div><div class="rp-name">Sea Freight</div><div id="rp-ENR" class="rp-val"></div></div>
+    <div class="rp-line"></div>
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><path d="M10.2 1h3.6v3.6h-3.6Z M11.3 2.1h1.4v1.4h-1.4Z"></path><path d="M11.05 4.6h1.9v14.5h-1.9Z"></path><path d="M9.2 6.6h5.6v1.9H9.2Z"></path><path d="M6.2 6h3v3h-3Z"></path><path d="M14.8 6h3v3h-3Z"></path><path d="M3.8 19h16.4v1.9h-6.1L12 23l-2.1-2.1H3.8Z"></path><path d="M3.8 16.1h1.9V19H3.8Z"></path><path d="M18.3 16.1h1.9V19h-1.9Z"></path><path d="M2.6 16.1L4.75 14l2.15 2.1Z"></path><path d="M17.1 16.1L19.25 14l2.15 2.1Z"></path></svg></div><div class="rp-name" id="rp-port-name">NY/NJ Port</div><div id="rp-INPRT" class="rp-val"></div></div>
+    <div class="rp-line"></div>
+    <div class="rp-step"><div class="rp-icon rp-plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" style="display:block;fill:var(--accent-dk)" fill-rule="evenodd"><path fill-rule="nonzero" d="M11.411 1h1.179v0.089h-1.179ZM10.782 1.079h2.436v0.089h-2.436ZM10.468 1.157h3.143v0.089h-3.143ZM10.075 1.236h3.85v0.089h-3.85ZM9.839 1.314h4.4v0.089h-4.4ZM9.682 1.393h4.714v0.089h-4.714ZM9.446 1.471h5.186v0.089h-5.186ZM9.211 1.55h5.579v0.089h-5.579ZM9.054 1.629h5.893v0.089h-5.893ZM8.896 1.707h6.207v0.089h-6.207ZM8.739 1.786h6.521v0.089h-6.521ZM8.582 1.864h6.836v0.089h-6.836ZM8.504 1.943h7.071v0.089h-7.071ZM8.346 2.021h7.307v0.089h-7.307ZM8.268 2.1h7.543v0.089h-7.543ZM8.111 2.179h7.857v0.089h-7.857ZM7.954 2.257h8.093v0.089h-8.093ZM7.875 2.336h8.25v0.089h-8.25ZM7.796 2.414h8.486v0.089h-8.486ZM7.718 2.493h8.643v0.089h-8.643ZM7.561 2.571h8.879v0.089h-8.879ZM7.482 2.65h9.036v0.089h-9.036ZM7.404 2.729h9.193v0.089h-9.193ZM7.325 2.807h9.35v0.089h-9.35ZM7.246 2.886h9.586v0.089h-9.586ZM7.168 2.964h9.743v0.089h-9.743ZM7.089 3.043h9.9v0.089h-9.9ZM7.011 3.121h10.057v0.089h-10.057ZM6.932 3.2h10.214v0.089h-10.214ZM6.854 3.279h10.371v0.089h-10.371ZM6.775 3.357h10.529v0.089h-10.529ZM6.696 3.436h10.607v0.089h-10.607ZM6.618 3.514h10.764v0.089h-10.764ZM6.618 3.593h10.843v0.089h-10.843ZM6.539 3.671h11v0.089h-11ZM6.461 3.75h11.079v0.089h-11.079ZM6.382 3.829h11.236v0.089h-11.236ZM6.382 3.907h11.314v0.089h-11.314ZM6.304 3.986h11.471v0.089h-11.471ZM6.225 4.064h11.55v0.089h-11.55ZM6.146 4.143h11.707v0.089h-11.707ZM6.146 4.221h11.786v0.089h-11.786ZM6.068 4.3h11.864v0.089h-11.864ZM6.068 4.379h11.943v0.089h-11.943ZM5.989 4.457h5.579v0.089h-5.579ZM12.432 4.457h5.579v0.089h-5.579ZM5.989 4.536h5.264v0.089h-5.264ZM12.825 4.536h5.264v0.089h-5.264ZM5.911 4.614h5.029v0.089h-5.029ZM13.061 4.614h5.029v0.089h-5.029ZM5.832 4.693h4.95v0.089h-4.95ZM13.296 4.693h4.871v0.089h-4.871ZM5.832 4.771h4.793v0.089h-4.793ZM13.454 4.771h4.793v0.089h-4.793ZM5.832 4.85h4.636v0.089h-4.636ZM13.532 4.85h4.714v0.089h-4.714ZM5.754 4.929h4.636v0.089h-4.636ZM13.689 4.929h4.636v0.089h-4.636ZM5.675 5.007h4.557v0.089h-4.557ZM13.846 5.007h4.479v0.089h-4.479ZM5.675 5.086h4.479v0.089h-4.479ZM13.925 5.086h4.479v0.089h-4.479ZM5.675 5.164h4.321v0.089h-4.321ZM14.004 5.164h4.4v0.089h-4.4ZM5.596 5.243h4.321v0.089h-4.321ZM14.082 5.243h4.321v0.089h-4.321ZM5.596 5.321h4.243v0.089h-4.243ZM14.161 5.321h4.321v0.089h-4.321ZM5.518 5.4h4.243v0.089h-4.243ZM14.239 5.4h4.243v0.089h-4.243ZM5.518 5.479h4.164v0.089h-4.164ZM14.318 5.479h4.243v0.089h-4.243ZM5.518 5.557h4.164v0.089h-4.164ZM14.396 5.557h4.164v0.089h-4.164ZM5.439 5.636h4.164v0.089h-4.164ZM14.475 5.636h4.086v0.089h-4.086ZM5.439 5.714h4.086v0.089h-4.086ZM14.554 5.714h4.086v0.089h-4.086ZM5.439 5.793h4.007v0.089h-4.007ZM14.554 5.793h4.086v0.089h-4.086ZM5.361 5.871h4.086v0.089h-4.086ZM14.632 5.871h4.007v0.089h-4.007ZM5.361 5.95h4.007v0.089h-4.007ZM14.711 5.95h4.007v0.089h-4.007ZM5.361 6.029h3.929v0.089h-3.929ZM14.711 6.029h4.007v0.089h-4.007ZM5.282 6.107h4.007v0.089h-4.007ZM14.789 6.107h3.929v0.089h-3.929ZM5.282 6.186h4.007v0.089h-4.007ZM14.789 6.186h3.929v0.089h-3.929ZM5.282 6.264h3.929v0.089h-3.929ZM14.868 6.264h3.929v0.089h-3.929ZM5.282 6.343h3.929v0.089h-3.929ZM14.868 6.343h3.929v0.089h-3.929ZM5.204 6.421h3.929v0.089h-3.929ZM14.868 6.421h3.929v0.089h-3.929ZM5.204 6.5h3.929v0.089h-3.929ZM14.946 6.5h3.85v0.089h-3.85ZM5.204 6.579h3.85v0.089h-3.85ZM14.946 6.579h3.85v0.089h-3.85ZM5.204 6.657h3.85v0.089h-3.85ZM15.025 6.657h3.85v0.089h-3.85ZM5.204 6.736h3.85v0.089h-3.85ZM15.025 6.736h3.85v0.089h-3.85ZM5.204 6.814h3.85v0.089h-3.85ZM15.025 6.814h3.85v0.089h-3.85ZM5.125 6.893h3.85v0.089h-3.85ZM15.025 6.893h3.85v0.089h-3.85ZM5.125 6.971h3.85v0.089h-3.85ZM15.025 6.971h3.85v0.089h-3.85ZM5.125 7.05h3.85v0.089h-3.85ZM15.104 7.05h3.771v0.089h-3.771ZM5.125 7.129h3.85v0.089h-3.85ZM15.104 7.129h3.85v0.089h-3.85ZM5.125 7.207h3.85v0.089h-3.85ZM15.104 7.207h3.85v0.089h-3.85ZM5.125 7.286h3.85v0.089h-3.85ZM15.104 7.286h3.85v0.089h-3.85ZM5.125 7.364h3.85v0.089h-3.85ZM15.104 7.364h3.85v0.089h-3.85ZM5.125 7.443h3.85v0.089h-3.85ZM15.104 7.443h3.85v0.089h-3.85ZM5.125 7.521h3.85v0.089h-3.85ZM15.104 7.521h3.85v0.089h-3.85ZM5.125 7.6h3.85v0.089h-3.85ZM15.104 7.6h3.85v0.089h-3.85ZM5.046 7.679h3.929v0.089h-3.929ZM15.104 7.679h3.85v0.089h-3.85ZM5.046 7.757h3.929v0.089h-3.929ZM15.104 7.757h3.85v0.089h-3.85ZM5.046 7.836h3.929v0.089h-3.929ZM15.104 7.836h3.85v0.089h-3.85ZM5.046 7.914h3.929v0.089h-3.929ZM15.104 7.914h3.85v0.089h-3.85ZM5.046 7.993h3.929v0.089h-3.929ZM15.104 7.993h3.85v0.089h-3.85ZM5.046 8.071h3.929v0.089h-3.929ZM15.025 8.071h3.929v0.089h-3.929ZM5.125 8.15h3.85v0.089h-3.85ZM15.025 8.15h3.929v0.089h-3.929ZM5.125 8.229h3.929v0.089h-3.929ZM15.025 8.229h3.929v0.089h-3.929ZM5.125 8.307h3.929v0.089h-3.929ZM15.025 8.307h3.929v0.089h-3.929ZM5.125 8.386h3.929v0.089h-3.929ZM14.946 8.386h4.007v0.089h-4.007ZM5.125 8.464h4.007v0.089h-4.007ZM14.946 8.464h4.007v0.089h-4.007ZM5.125 8.543h4.007v0.089h-4.007ZM14.946 8.543h4.007v0.089h-4.007ZM5.125 8.621h4.007v0.089h-4.007ZM14.868 8.621h4.007v0.089h-4.007ZM5.125 8.7h4.086v0.089h-4.086ZM14.868 8.7h4.007v0.089h-4.007ZM5.125 8.779h4.086v0.089h-4.086ZM14.789 8.779h4.086v0.089h-4.086ZM5.204 8.857h4.086v0.089h-4.086ZM14.789 8.857h4.086v0.089h-4.086ZM5.204 8.936h4.086v0.089h-4.086ZM14.711 8.936h4.164v0.089h-4.164ZM5.204 9.014h4.164v0.089h-4.164ZM14.711 9.014h4.164v0.089h-4.164ZM5.204 9.093h4.164v0.089h-4.164ZM14.632 9.093h4.164v0.089h-4.164ZM5.204 9.171h4.243v0.089h-4.243ZM14.632 9.171h4.164v0.089h-4.164ZM5.282 9.25h4.243v0.089h-4.243ZM14.554 9.25h4.243v0.089h-4.243ZM5.282 9.329h4.243v0.089h-4.243ZM14.475 9.329h4.321v0.089h-4.321ZM5.282 9.407h4.321v0.089h-4.321ZM14.475 9.407h4.243v0.089h-4.243ZM5.282 9.486h4.4v0.089h-4.4ZM14.396 9.486h4.321v0.089h-4.321ZM5.361 9.564h4.4v0.089h-4.4ZM14.318 9.564h4.4v0.089h-4.4ZM5.361 9.643h4.479v0.089h-4.479ZM14.239 9.643h4.479v0.089h-4.479ZM5.361 9.721h4.557v0.089h-4.557ZM14.161 9.721h4.557v0.089h-4.557ZM5.361 9.8h4.636v0.089h-4.636ZM14.082 9.8h4.557v0.089h-4.557ZM5.439 9.879h4.636v0.089h-4.636ZM14.004 9.879h4.636v0.089h-4.636ZM5.439 9.957h4.714v0.089h-4.714ZM13.846 9.957h4.793v0.089h-4.793ZM5.439 10.036h4.871v0.089h-4.871ZM13.768 10.036h4.793v0.089h-4.793ZM5.518 10.114h4.871v0.089h-4.871ZM13.611 10.114h4.95v0.089h-4.95ZM5.518 10.193h5.029v0.089h-5.029ZM13.532 10.193h5.029v0.089h-5.029ZM5.518 10.271h5.186v0.089h-5.186ZM13.375 10.271h5.107v0.089h-5.107ZM5.596 10.35h5.264v0.089h-5.264ZM13.139 10.35h5.343v0.089h-5.343ZM5.596 10.429h5.5v0.089h-5.5ZM12.982 10.429h5.5v0.089h-5.5ZM5.596 10.507h5.736v0.089h-5.736ZM12.668 10.507h5.736v0.089h-5.736ZM5.675 10.586h6.286v0.089h-6.286ZM12.118 10.586h6.286v0.089h-6.286ZM5.675 10.664h12.729v0.089h-12.729ZM5.675 10.743h12.65v0.089h-12.65ZM5.754 10.821h12.571v0.089h-12.571ZM5.754 10.9h12.493v0.089h-12.493ZM5.832 10.979h12.414v0.089h-12.414ZM5.832 11.057h12.414v0.089h-12.414ZM5.911 11.136h12.257v0.089h-12.257ZM5.911 11.214h12.257v0.089h-12.257ZM5.911 11.293h12.179v0.089h-12.179ZM5.989 11.371h12.1v0.089h-12.1ZM5.989 11.45h12.1v0.089h-12.1ZM6.068 11.529h11.943v0.089h-11.943ZM6.068 11.607h11.943v0.089h-11.943ZM6.068 11.686h11.864v0.089h-11.864ZM6.146 11.764h11.786v0.089h-11.786ZM6.146 11.843h11.707v0.089h-11.707ZM6.225 11.921h11.629v0.089h-11.629ZM6.225 12h11.55v0.089h-11.55ZM6.304 12.079h11.471v0.089h-11.471ZM6.304 12.157h11.393v0.089h-11.393ZM6.382 12.236h11.314v0.089h-11.314ZM6.382 12.314h11.314v0.089h-11.314ZM6.461 12.393h11.157v0.089h-11.157ZM6.461 12.471h11.079v0.089h-11.079ZM6.539 12.55h11v0.089h-11ZM6.539 12.629h11v0.089h-11ZM6.618 12.707h10.843v0.089h-10.843ZM6.618 12.786h10.764v0.089h-10.764ZM6.696 12.864h10.686v0.089h-10.686ZM6.696 12.943h10.686v0.089h-10.686ZM6.775 13.021h10.529v0.089h-10.529ZM6.775 13.1h10.529v0.089h-10.529ZM6.854 13.179h10.371v0.089h-10.371ZM6.854 13.257h10.371v0.089h-10.371ZM6.932 13.336h10.214v0.089h-10.214ZM6.932 13.414h10.136v0.089h-10.136ZM7.011 13.493h10.057v0.089h-10.057ZM7.011 13.571h9.979v0.089h-9.979ZM7.089 13.65h9.9v0.089h-9.9ZM7.089 13.729h9.821v0.089h-9.821ZM7.168 13.807h9.743v0.089h-9.743ZM7.168 13.886h9.664v0.089h-9.664ZM7.246 13.964h9.586v0.089h-9.586ZM7.246 14.043h9.507v0.089h-9.507ZM7.325 14.121h9.35v0.089h-9.35ZM7.404 14.2h9.271v0.089h-9.271ZM7.404 14.279h9.193v0.089h-9.193ZM7.482 14.357h9.114v0.089h-9.114ZM7.482 14.436h9.036v0.089h-9.036ZM7.561 14.514h8.957v0.089h-8.957ZM7.561 14.593h8.879v0.089h-8.879ZM7.639 14.671h8.721v0.089h-8.721ZM7.639 14.75h8.721v0.089h-8.721ZM7.718 14.829h8.564v0.089h-8.564ZM7.796 14.907h8.486v0.089h-8.486ZM7.796 14.986h8.407v0.089h-8.407ZM7.875 15.064h8.329v0.089h-8.329ZM7.875 15.143h8.25v0.089h-8.25ZM7.954 15.221h8.093v0.089h-8.093ZM8.032 15.3h8.014v0.089h-8.014ZM8.032 15.379h7.936v0.089h-7.936ZM8.111 15.457h7.857v0.089h-7.857ZM8.111 15.536h7.779v0.089h-7.779ZM8.189 15.614h7.621v0.089h-7.621ZM8.268 15.693h7.543v0.089h-7.543ZM8.268 15.771h7.464v0.089h-7.464ZM8.346 15.85h7.307v0.089h-7.307ZM8.346 15.929h7.307v0.089h-7.307ZM8.425 16.007h7.15v0.089h-7.15ZM8.504 16.086h7.071v0.089h-7.071ZM8.504 16.164h6.993v0.089h-6.993ZM8.582 16.243h6.836v0.089h-6.836ZM8.661 16.321h6.757v0.089h-6.757ZM8.661 16.4h6.679v0.089h-6.679ZM8.739 16.479h6.521v0.089h-6.521ZM8.739 16.557h6.521v0.089h-6.521ZM8.818 16.636h6.364v0.089h-6.364ZM8.896 16.714h6.286v0.089h-6.286ZM8.896 16.793h6.207v0.089h-6.207ZM8.975 16.871h6.05v0.089h-6.05ZM9.054 16.95h5.971v0.089h-5.971ZM9.054 17.029h5.893v0.089h-5.893ZM9.132 17.107h5.736v0.089h-5.736ZM9.132 17.186h5.736v0.089h-5.736ZM9.211 17.264h5.579v0.089h-5.579ZM9.289 17.343h5.421v0.089h-5.421ZM9.289 17.421h5.421v0.089h-5.421ZM9.368 17.5h5.264v0.089h-5.264ZM9.446 17.579h5.107v0.089h-5.107ZM9.446 17.657h5.107v0.089h-5.107ZM9.525 17.736h4.95v0.089h-4.95ZM8.896 17.814h0.236v0.089h-0.236ZM9.604 17.814h4.793v0.089h-4.793ZM14.868 17.814h0.236v0.089h-0.236ZM8.425 17.893h0.786v0.089h-0.786ZM9.604 17.893h4.793v0.089h-4.793ZM14.789 17.893h0.707v0.089h-0.707ZM8.032 17.971h1.257v0.089h-1.257ZM9.682 17.971h4.636v0.089h-4.636ZM14.711 17.971h1.179v0.089h-1.179ZM7.718 18.05h1.571v0.089h-1.571ZM9.761 18.05h4.479v0.089h-4.479ZM14.711 18.05h1.571v0.089h-1.571ZM7.404 18.129h1.964v0.089h-1.964ZM9.761 18.129h4.479v0.089h-4.479ZM14.632 18.129h1.964v0.089h-1.964ZM7.168 18.207h2.279v0.089h-2.279ZM9.839 18.207h4.321v0.089h-4.321ZM14.554 18.207h2.279v0.089h-2.279ZM6.932 18.286h2.514v0.089h-2.514ZM9.918 18.286h4.164v0.089h-4.164ZM14.554 18.286h2.514v0.089h-2.514ZM6.696 18.364h2.829v0.089h-2.829ZM9.918 18.364h4.164v0.089h-4.164ZM14.475 18.364h2.829v0.089h-2.829ZM6.461 18.443h3.143v0.089h-3.143ZM9.996 18.443h4.007v0.089h-4.007ZM14.396 18.443h3.143v0.089h-3.143ZM6.304 18.521h3.3v0.089h-3.3ZM10.075 18.521h3.85v0.089h-3.85ZM14.396 18.521h3.3v0.089h-3.3ZM6.068 18.6h3.614v0.089h-3.614ZM10.075 18.6h3.85v0.089h-3.85ZM14.396 18.6h3.457v0.089h-3.457ZM5.911 18.679h3.3v0.089h-3.3ZM10.154 18.679h3.693v0.089h-3.693ZM14.868 18.679h3.143v0.089h-3.143ZM5.832 18.757h2.986v0.089h-2.986ZM10.232 18.757h3.536v0.089h-3.536ZM15.261 18.757h2.907v0.089h-2.907ZM5.675 18.836h2.671v0.089h-2.671ZM10.232 18.836h3.536v0.089h-3.536ZM15.654 18.836h2.671v0.089h-2.671ZM5.596 18.914h2.436v0.089h-2.436ZM10.311 18.914h3.379v0.089h-3.379ZM15.968 18.914h2.436v0.089h-2.436ZM5.439 18.993h2.279v0.089h-2.279ZM10.389 18.993h3.221v0.089h-3.221ZM16.282 18.993h2.279v0.089h-2.279ZM5.361 19.071h2.043v0.089h-2.043ZM10.389 19.071h3.221v0.089h-3.221ZM16.596 19.071h2.043v0.089h-2.043ZM5.282 19.15h1.886v0.089h-1.886ZM10.468 19.15h3.064v0.089h-3.064ZM16.832 19.15h1.886v0.089h-1.886ZM5.204 19.229h1.729v0.089h-1.729ZM10.546 19.229h2.907v0.089h-2.907ZM17.068 19.229h1.807v0.089h-1.807ZM5.125 19.307h1.65v0.089h-1.65ZM10.625 19.307h2.829v0.089h-2.829ZM17.225 19.307h1.729v0.089h-1.729ZM5.046 19.386h1.493v0.089h-1.493ZM10.625 19.386h2.75v0.089h-2.75ZM17.382 19.386h1.571v0.089h-1.571ZM4.968 19.464h1.414v0.089h-1.414ZM10.704 19.464h2.593v0.089h-2.593ZM17.618 19.464h1.414v0.089h-1.414ZM4.889 19.543h1.336v0.089h-1.336ZM10.782 19.543h2.436v0.089h-2.436ZM17.775 19.543h1.336v0.089h-1.336ZM4.889 19.621h1.257v0.089h-1.257ZM10.782 19.621h2.436v0.089h-2.436ZM17.854 19.621h1.336v0.089h-1.336ZM4.811 19.7h1.179v0.089h-1.179ZM10.861 19.7h2.279v0.089h-2.279ZM18.011 19.7h1.179v0.089h-1.179ZM4.732 19.779h1.179v0.089h-1.179ZM10.939 19.779h2.121v0.089h-2.121ZM18.089 19.779h1.179v0.089h-1.179ZM4.732 19.857h1.1v0.089h-1.1ZM11.018 19.857h2.043v0.089h-2.043ZM18.168 19.857h1.1v0.089h-1.1ZM4.732 19.936h1.021v0.089h-1.021ZM11.018 19.936h1.964v0.089h-1.964ZM18.325 19.936h0.943v0.089h-0.943ZM4.732 20.014h0.943v0.089h-0.943ZM11.096 20.014h1.807v0.089h-1.807ZM18.325 20.014h1.021v0.089h-1.021ZM4.732 20.093h0.864v0.089h-0.864ZM11.096 20.093h1.807v0.089h-1.807ZM18.404 20.093h0.943v0.089h-0.943ZM4.654 20.171h0.943v0.089h-0.943ZM11.175 20.171h1.65v0.089h-1.65ZM18.404 20.171h0.943v0.089h-0.943ZM4.654 20.25h0.943v0.089h-0.943ZM11.254 20.25h1.493v0.089h-1.493ZM18.404 20.25h0.943v0.089h-0.943ZM4.654 20.329h0.943v0.089h-0.943ZM11.332 20.329h1.336v0.089h-1.336ZM18.404 20.329h0.943v0.089h-0.943ZM4.732 20.407h0.864v0.089h-0.864ZM11.332 20.407h1.336v0.089h-1.336ZM18.404 20.407h0.943v0.089h-0.943ZM4.732 20.486h0.943v0.089h-0.943ZM11.411 20.486h1.179v0.089h-1.179ZM18.325 20.486h1.021v0.089h-1.021ZM4.732 20.564h1.021v0.089h-1.021ZM11.489 20.564h1.021v0.089h-1.021ZM18.325 20.564h0.943v0.089h-0.943ZM4.732 20.643h1.1v0.089h-1.1ZM11.489 20.643h1.021v0.089h-1.021ZM18.246 20.643h1.021v0.089h-1.021ZM4.811 20.721h1.1v0.089h-1.1ZM11.568 20.721h0.864v0.089h-0.864ZM18.168 20.721h1.1v0.089h-1.1ZM4.811 20.8h1.179v0.089h-1.179ZM11.646 20.8h0.707v0.089h-0.707ZM18.011 20.8h1.179v0.089h-1.179ZM4.889 20.879h1.257v0.089h-1.257ZM11.725 20.879h0.55v0.089h-0.55ZM17.932 20.879h1.257v0.089h-1.257ZM4.889 20.957h1.336v0.089h-1.336ZM11.725 20.957h0.55v0.089h-0.55ZM17.775 20.957h1.336v0.089h-1.336ZM4.968 21.036h1.414v0.089h-1.414ZM11.804 21.036h0.393v0.089h-0.393ZM17.618 21.036h1.414v0.089h-1.414ZM5.046 21.114h1.493v0.089h-1.493ZM11.882 21.114h0.314v0.089h-0.314ZM17.461 21.114h1.571v0.089h-1.571ZM5.125 21.193h1.65v0.089h-1.65ZM11.961 21.193h0.157v0.089h-0.157ZM17.225 21.193h1.65v0.089h-1.65ZM5.204 21.271h1.729v0.089h-1.729ZM17.068 21.271h1.807v0.089h-1.807ZM5.282 21.35h1.886v0.089h-1.886ZM16.832 21.35h1.886v0.089h-1.886ZM5.361 21.429h2.121v0.089h-2.121ZM16.596 21.429h2.043v0.089h-2.043ZM5.439 21.507h2.279v0.089h-2.279ZM16.361 21.507h2.2v0.089h-2.2ZM5.596 21.586h2.436v0.089h-2.436ZM15.968 21.586h2.514v0.089h-2.514ZM5.675 21.664h2.671v0.089h-2.671ZM15.732 21.664h2.593v0.089h-2.593ZM5.832 21.743h2.907v0.089h-2.907ZM15.339 21.743h2.907v0.089h-2.907ZM5.989 21.821h3.143v0.089h-3.143ZM14.868 21.821h3.221v0.089h-3.221ZM6.146 21.9h3.85v0.089h-3.85ZM14.082 21.9h3.771v0.089h-3.771ZM6.304 21.979h4.479v0.089h-4.479ZM13.296 21.979h4.4v0.089h-4.4ZM6.539 22.057h11v0.089h-11ZM6.696 22.136h10.607v0.089h-10.607ZM6.932 22.214h10.136v0.089h-10.136ZM7.168 22.293h9.743v0.089h-9.743ZM7.482 22.371h9.114v0.089h-9.114ZM7.718 22.45h8.643v0.089h-8.643ZM8.111 22.529h7.857v0.089h-7.857ZM8.504 22.607h6.993v0.089h-6.993ZM8.975 22.686h6.05v0.089h-6.05ZM9.525 22.764h5.029v0.089h-5.029ZM10.232 22.843h3.614v0.089h-3.614ZM11.568 22.921h0.943v0.089h-0.943Z"></path></svg></div><div class="rp-name">Delivered</div><div id="rp-D" class="rp-val"></div></div>
+  </div>
+
+  <!-- ETA disclaimer -->
+
+  <!-- Table -->
+  <div class="eta-note" id="eta-note">⚠ ETAs will become more accurate as each container approaches its destination. All dates are estimates and subject to change.</div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="c-num">CTN #</th><th class="c-status">Status</th><th class="c-code">Ctnr Code</th>
+        <th class="c-loadwk staff-col">Load Wk</th><th class="c-loaddate">Load Date</th>
+        <th class="c-ship staff-col">Ship Date</th><th class="c-vessel staff-col">Vessel</th>
+        <th class="c-port">Port Arrival</th><th class="c-pdays vhdr"><span>Port Days</span></th>
+        <th class="c-deliv">Delivery</th><th class="c-dtime vhdr"><span>Time</span></th>
+        <th class="c-conf">Confirmed?</th><th class="c-floor gapl">Floor</th>
+        <th class="c-qty vhdr"><span>Unit Qty</span></th><th class="c-units">Units</th>
+      </tr></thead>
+      <tbody id="ctn-tbody"></tbody>
+    </table>
+  </div>
+  <button id="ctn-copy" onclick="copySchedule(this)" title="Copy the next 10 deliveries for an email" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--border);background:var(--surface);border-radius:99px;font-size:10px;font-weight:600;color:var(--text-2);cursor:pointer;font-family:inherit;line-height:1.6;">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy next 10
+  </button>
+  <button class="print-btn" onclick="printReport('ctn')" title="Print the container schedule">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print schedule
+  </button>
+  <button id="staff-btn" onclick="staffClick()" title="View options">
+    <svg id="staff-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="staff-label">View</span>
+  </button>
+  <input id="staff-pin" type="password" inputmode="text" placeholder="PIN" autocomplete="off">
+</div>
+
+<!-- ===== BUILDING MATRIX ===== -->
+<div id="bldg" class="panel">
+  <div class="print-sec" id="print-sec-bldg">Building Matrix</div>
+  <div class="bldg-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div id="bldg-scope-label" style="font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.04em;">Unit Delivery Status</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+        <button id="btn-top-down" onclick="setBldgDir(false)" style="font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--accent);cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-family:inherit;">Top → Bottom</button>
+        <button id="btn-bottom-up" onclick="setBldgDir(true)" style="font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--text-2);font-weight:400;font-family:inherit;">Bottom → Top</button>
+        </div>
+        <button class="print-btn" onclick="printReport('bldg')" title="Print the building matrix" style="margin-left:0;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print matrix
+        </button>
+      </div>
+    </div>
+    <div class="leg" style="margin-bottom:10px;">
+      <span class="leg-i"><span class="dot d-PROJ"></span> Projected</span>
+      <span class="leg-i"><span class="dot d-LDG"></span> Loading</span>
+      <span class="leg-i"><span class="dot d-LDD"></span> Loaded</span>
+      <span class="leg-i"><span class="dot d-ENR"></span> Sea Freight</span>
+      <span class="leg-i"><span class="dot d-INPRT"></span> In Port</span>
+      <span class="leg-i"><span class="dot d-D"></span> Delivered</span>
+      <span class="leg-i"><span class="dot d-HOLD"></span> On Hold</span>
+      <span class="leg-i"><span class="dot" style="background:#EBEBEB;border:1px solid #ccc;"></span> No Data</span>
+      <span class="leg-i"><span class="dot" style="background:transparent;outline:2px solid var(--s-hoist);outline-offset:-2px;border-radius:3px;"></span> Hoist Unit</span>
+    </div>
+    <!-- Mirror scrollbar: sticks to the top of the viewport so you never have
+         to travel to the bottom of the 1500px-tall matrix to scroll sideways. -->
+    <div id="bldg-scroll-top"><div id="bldg-scroll-spacer"></div></div>
+  <div id="bldg-grid" style="overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- ===== DAMAGE / OPEN ITEMS ===== -->
+<div id="dmg" class="panel">
+
+  <div id="so-sched" style="margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Service order schedule</div>
+    <div class="tw"><table><thead><tr><th>SO #</th><th>Status</th><th>JO #</th><th>Description</th><th>Part Type</th><th>Reported</th><th>Confirmed</th><th class="staff-col">Est. Ready</th><th>Ship Date</th><th>Container</th><th>Delivery</th><th>Items</th></tr></thead><tbody id="so-tbody"></tbody></table></div>
+  </div>
+
+  <div class="dmg-note" style="margin-bottom:16px;font-size:12px;line-height:1.6;color:var(--text);">
+    <p style="margin:0 0 4px;"><strong id="dmg-line1">Check every item as soon as the container is unloaded, and report anything damaged, lost or wrong the same day.</strong></p>
+    <p id="dmg-line2" style="margin:0;color:var(--text-2);">Damage reported more than a couple of days after unload cannot be claimed as transportation damage; Procore or Autodesk reports made during installation are installation reports, not delivery reports.</p>
+  </div>
+
+  <div class="form-card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Log a damage or open item</div>
+    <p class="form-sub" style="font-size:11px;color:var(--text-3);margin-bottom:14px;">Fill in each field and click <strong>+ Add to report</strong>. Repeat for each item. When done, click <strong>Send Report</strong> to email the list. Items are cleared when you close the tab.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Unit number</label>
+        <input type="text" id="dmg-unit" inputmode="numeric" autocomplete="off" placeholder="e.g. 1258">
+      </div>
+      <div class="form-group">
+        <label>Item code</label>
+        <input type="text" id="dmg-code" placeholder="e.g. 2PFCF000377 or 77">
+      </div>
+      <div class="form-group">
+        <label>Item description</label>
+        <input type="text" id="dmg-itemdesc" placeholder='e.g. Wall Unit W31" or Sink Base W31 1/2"'>
+      </div>
+      <div class="form-group">
+        <label>Issue type</label>
+        <select id="dmg-issuetype">
+          <option value="">&#8212; Select type &#8212;</option>
+          <option value="LMI">LMI &#8211; Lost / Missing Item</option>
+          <option value="DB">DB &#8211; Door Broken</option>
+          <option value="CB">CB &#8211; Carcass Broken</option>
+          <option value="FCB">FCB &#8211; Full Cabinet Broken</option>
+          <option value="HHI">HHI &#8211; Hardware / Hinge Issue</option>
+          <option value="WID">WID &#8211; Wrong Item Delivered</option>
+          <option value="NIR">NIR &#8211; New Item Request</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Issue description</label>
+        <textarea id="dmg-issue" placeholder="Describe what was found &#8212; damage type, location, severity&#8230;"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Date Reported</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="date-pill" id="dmg-date-pill"></span>
+        <button class="btn-submit" onclick="addToReport()">+ Add to report</button>
+        <button class="btn-submit" id="btn-send" style="display:none;" onclick="sendReport()">&#9993; Send Report</button>
+        <button id="btn-copy" style="display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;padding:6px 14px;cursor:pointer;font-family:inherit;" onclick="copyReport()">&#9112; Copy</button>
+        <button id="btn-clear" style="display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;padding:6px 14px;cursor:pointer;font-family:inherit;" onclick="clearAll()">Clear all</button>
+        <span class="form-msg" id="dmg-msg" style="display:none;font-size:11px;"></span>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:20px;">
+    <div style="margin-bottom:12px;">
+      <span style="font-size:11px;color:var(--text-3);" id="dmg-rep-count">0 items in this report</span>
+    </div>
+    <div id="dmg-rep-table" style="display:none;">
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Code</th><th>Item</th><th>Type</th><th>Issue</th><th></th></tr></thead><tbody id="dmg-session-tbody"></tbody></table></div>
+    </div>
+    <div id="dmg-rep-empty" style="text-align:center;padding:32px;color:var(--text-3);font-size:12px;">No items yet. Use the form above to log a damage or open item.</div>
+  </div>
+</div>
+
+</div><!-- /.shell -->
+<script>
+// DATA_START (auto-generated Dec 8, 2026 11:05 AM)
+const SETTINGS = {"code": "767", "name": "767 3rd Ave", "titleSuffix": "Concerto Logistics", "sub": "Concerto Millwork Dashboards | for stakeholder communication", "reportName": "767 3rd Ave", "shareLink": "", "accent": "#F07A2C", "darkest": "#7A3410", "clientLogo": "logo-dandamudi.png", "clientName": "Dandamudi's Inc", "companyLogo": "logo-lion.png", "companyLogoDark": "logo-lion-dark.png", "partnerLogo": "logo-210.png", "partnerName": "210 Design House", "portName": "NY/NJ Port", "showDamages": true, "showSO": true, "etaNote": "⚠ ETAs will become more accurate as each container approaches its destination. All dates are estimates and subject to change.", "dmg1": "Check every item as soon as the container is unloaded, and report anything damaged, lost or wrong the same day.", "dmg2": "Damage reported more than a couple of days after unload cannot be claimed as transportation damage; Procore or Autodesk reports made during installation are installation reports, not delivery reports.", "bookTip": "Container is ready to schedule. Book delivery over email.", "printOrient": "portrait", "pinHash": "6bdebf0c75f0f688c885780d42511fef60ea643fbbe147df82e4439ad12d88c0"};
+const CONTAINERS = [
+  {"num": "1", "status": "PROJ", "week": "Wk 7", "units": "801:810,901:908", "unitQty": 18, "vessel": "--", "loadDate": "Feb 18", "shipDate": "Feb 22", "portArrival": "Mar 14", "portDays": "4", "delivery": "Thu Mar 18", "deliveryISO": "2027-03-18", "confirmed": false, "bookable": false, "floors": "8,9", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "2", "status": "PROJ", "week": "Wk 8", "units": "909:910,1001:1010,1101:1106", "unitQty": 18, "vessel": "--", "loadDate": "Feb 25", "shipDate": "Mar 1", "portArrival": "Mar 21", "portDays": "4", "delivery": "Thu Mar 25", "deliveryISO": "2027-03-25", "confirmed": false, "bookable": false, "floors": "9,10,11", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "3", "status": "PROJ", "week": "Wk 9", "units": "1107:1110,1201:1210,1301:1304", "unitQty": 18, "vessel": "--", "loadDate": "Mar 4", "shipDate": "Mar 8", "portArrival": "Mar 28", "portDays": "4", "delivery": "Thu Apr 1", "deliveryISO": "2027-04-01", "confirmed": false, "bookable": false, "floors": "11,12,13", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "4", "status": "PROJ", "week": "Wk 10", "units": "1305:1310,1401:1410,1501:1502", "unitQty": 18, "vessel": "--", "loadDate": "Mar 11", "shipDate": "Mar 15", "portArrival": "Apr 4", "portDays": "4", "delivery": "Thu Apr 8", "deliveryISO": "2027-04-08", "confirmed": false, "bookable": false, "floors": "13,14,15", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "5", "status": "PROJ", "week": "Wk 11", "units": "1503:1510,1601:1610", "unitQty": 18, "vessel": "--", "loadDate": "Mar 18", "shipDate": "Mar 22", "portArrival": "Apr 11", "portDays": "4", "delivery": "Thu Apr 15", "deliveryISO": "2027-04-15", "confirmed": false, "bookable": false, "floors": "15,16", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "6", "status": "PROJ", "week": "Wk 12", "units": "1701:1710,1801:1808", "unitQty": 18, "vessel": "--", "loadDate": "Mar 25", "shipDate": "Mar 29", "portArrival": "Apr 18", "portDays": "4", "delivery": "Thu Apr 22", "deliveryISO": "2027-04-22", "confirmed": false, "bookable": false, "floors": "17,18", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "7", "status": "PROJ", "week": "Wk 13", "units": "1809,1901:1911,2001:2006", "unitQty": 18, "vessel": "--", "loadDate": "Apr 1", "shipDate": "Apr 5", "portArrival": "Apr 25", "portDays": "4", "delivery": "Thu Apr 29", "deliveryISO": "2027-04-29", "confirmed": false, "bookable": false, "floors": "18,19,20", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "8", "status": "PROJ", "week": "Wk 14", "units": "2007:2011,2101:2111,2201:2202", "unitQty": 18, "vessel": "--", "loadDate": "Apr 8", "shipDate": "Apr 12", "portArrival": "May 2", "portDays": "4", "delivery": "Thu May 6", "deliveryISO": "2027-05-06", "confirmed": false, "bookable": false, "floors": "20,21,22", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "9", "status": "PROJ", "week": "Wk 15", "units": "2203:2211,2301:2309", "unitQty": 18, "vessel": "--", "loadDate": "Apr 15", "shipDate": "Apr 19", "portArrival": "May 9", "portDays": "4", "delivery": "Thu May 13", "deliveryISO": "2027-05-13", "confirmed": false, "bookable": false, "floors": "22,23", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "10", "status": "PROJ", "week": "Wk 16", "units": "2310:2311,2401:2411,2501:2505", "unitQty": 18, "vessel": "--", "loadDate": "Apr 22", "shipDate": "Apr 26", "portArrival": "May 16", "portDays": "4", "delivery": "Thu May 20", "deliveryISO": "2027-05-20", "confirmed": false, "bookable": false, "floors": "23,24,25", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "11", "status": "PROJ", "week": "Wk 17", "units": "2506:2511,2601:2611,2701", "unitQty": 18, "vessel": "--", "loadDate": "Apr 29", "shipDate": "May 3", "portArrival": "May 23", "portDays": "4", "delivery": "Thu May 27", "deliveryISO": "2027-05-27", "confirmed": false, "bookable": false, "floors": "25,26,27", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "12", "status": "PROJ", "week": "Wk 18", "units": "2702:2711,2801:2808", "unitQty": 18, "vessel": "--", "loadDate": "May 6", "shipDate": "May 10", "portArrival": "May 30", "portDays": "4", "delivery": "Thu Jun 3", "deliveryISO": "2027-06-03", "confirmed": false, "bookable": false, "floors": "27,28", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "13", "status": "PROJ", "week": "Wk 19", "units": "2809:2811,2901:2911,3001:3004", "unitQty": 18, "vessel": "--", "loadDate": "May 13", "shipDate": "May 17", "portArrival": "Jun 6", "portDays": "4", "delivery": "Thu Jun 10", "deliveryISO": "2027-06-10", "confirmed": false, "bookable": false, "floors": "28,29,30", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "14", "status": "PROJ", "week": "Wk 20", "units": "3005:3011,3101:3111", "unitQty": 18, "vessel": "--", "loadDate": "May 20", "shipDate": "May 24", "portArrival": "Jun 13", "portDays": "4", "delivery": "Thu Jun 17", "deliveryISO": "2027-06-17", "confirmed": false, "bookable": false, "floors": "30,31", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "15", "status": "PROJ", "week": "Wk 21", "units": "3201:3211,3301:3307", "unitQty": 18, "vessel": "--", "loadDate": "May 27", "shipDate": "May 31", "portArrival": "Jun 20", "portDays": "4", "delivery": "Thu Jun 24", "deliveryISO": "2027-06-24", "confirmed": false, "bookable": false, "floors": "32,33", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "16", "status": "PROJ", "week": "Wk 22", "units": "3308:3311,3401:3411,3501:3503", "unitQty": 18, "vessel": "--", "loadDate": "Jun 3", "shipDate": "Jun 7", "portArrival": "Jun 27", "portDays": "4", "delivery": "Thu Jul 1", "deliveryISO": "2027-07-01", "confirmed": false, "bookable": false, "floors": "33,34,35", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "17", "status": "PROJ", "week": "Wk 23", "units": "3504:3511,3601:3610", "unitQty": 18, "vessel": "--", "loadDate": "Jun 10", "shipDate": "Jun 14", "portArrival": "Jul 4", "portDays": "4", "delivery": "Thu Jul 8", "deliveryISO": "2027-07-08", "confirmed": false, "bookable": false, "floors": "35,36", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "18", "status": "PROJ", "week": "Wk 24", "units": "3611,3701:3710,3801:3807", "unitQty": 18, "vessel": "--", "loadDate": "Jun 17", "shipDate": "Jun 21", "portArrival": "Jul 11", "portDays": "4", "delivery": "Thu Jul 15", "deliveryISO": "2027-07-15", "confirmed": false, "bookable": false, "floors": "36,37,38", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+  {"num": "19", "status": "PROJ", "week": "Wk 25", "units": "3808:3810,3901:3910", "unitQty": 13, "vessel": "--", "loadDate": "Jun 24", "shipDate": "Jun 28", "portArrival": "Jul 18", "portDays": "4", "delivery": "Thu Jul 22", "deliveryISO": "2027-07-22", "confirmed": false, "bookable": false, "floors": "38,39", "note": "", "extra": "", "code": "—", "delivTime": "—", "roj": null, "rojDelta": null},
+];
+
+const UNIT_STATUS = {};
+
+const TRANSIT_PERF = [];
+
+const LAST_UPDATED = "Dec 8, 2026 11:05 AM";
+const TOTAL_KITCHENS = 337;
+const DATA_WARNINGS = [];
+
+const BUILDING_MATRIX = [
+  {"floor": 8, "units": [{"uid": "801", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "802", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "803", "ktype": "K1A", "status": "PROJ"}, {"uid": "804", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "805", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "806", "ktype": "K3", "status": "PROJ"}, {"uid": "807", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "808", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "809", "ktype": "K5A", "status": "PROJ"}, {"uid": "810", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 9, "units": [{"uid": "901", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "902", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "903", "ktype": "K1A", "status": "PROJ"}, {"uid": "904", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "905", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "906", "ktype": "K3", "status": "PROJ"}, {"uid": "907", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "908", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "909", "ktype": "K5A", "status": "PROJ"}, {"uid": "910", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 10, "units": [{"uid": "1001", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1002", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1003", "ktype": "K1A", "status": "PROJ"}, {"uid": "1004", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1005", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1006", "ktype": "K3", "status": "PROJ"}, {"uid": "1007", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1008", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1009", "ktype": "K5A", "status": "PROJ"}, {"uid": "1010", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 11, "units": [{"uid": "1101", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1102", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1103", "ktype": "K1A", "status": "PROJ"}, {"uid": "1104", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1105", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1106", "ktype": "K3", "status": "PROJ"}, {"uid": "1107", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1108", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1109", "ktype": "K5A", "status": "PROJ"}, {"uid": "1110", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 12, "units": [{"uid": "1201", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1202", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1203", "ktype": "K1A", "status": "PROJ"}, {"uid": "1204", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1205", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1206", "ktype": "K3", "status": "PROJ"}, {"uid": "1207", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1208", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1209", "ktype": "K5A", "status": "PROJ"}, {"uid": "1210", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 13, "units": [{"uid": "1301", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1302", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1303", "ktype": "K1A", "status": "PROJ"}, {"uid": "1304", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1305", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1306", "ktype": "K3", "status": "PROJ"}, {"uid": "1307", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1308", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1309", "ktype": "K5A", "status": "PROJ"}, {"uid": "1310", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 14, "units": [{"uid": "1401", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1402", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1403", "ktype": "K1A", "status": "PROJ"}, {"uid": "1404", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1405", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1406", "ktype": "K3", "status": "PROJ"}, {"uid": "1407", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1408", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1409", "ktype": "K5A", "status": "PROJ"}, {"uid": "1410", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 15, "units": [{"uid": "1501", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1502", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1503", "ktype": "K1A", "status": "PROJ"}, {"uid": "1504", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1505", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1506", "ktype": "K3", "status": "PROJ"}, {"uid": "1507", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1508", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1509", "ktype": "K5A", "status": "PROJ"}, {"uid": "1510", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 16, "units": [{"uid": "1601", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1602", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1603", "ktype": "K1A", "status": "PROJ"}, {"uid": "1604", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1605", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1606", "ktype": "K3", "status": "PROJ"}, {"uid": "1607", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1608", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1609", "ktype": "K5A", "status": "PROJ"}, {"uid": "1610", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 17, "units": [{"uid": "1701", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1702", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1703", "ktype": "K1A", "status": "PROJ"}, {"uid": "1704", "ktype": "K1B-U04", "status": "PROJ"}, {"uid": "1705", "ktype": "K2-U05", "status": "PROJ"}, {"uid": "1706", "ktype": "K3", "status": "PROJ"}, {"uid": "1707", "ktype": "K4-U07", "status": "PROJ"}, {"uid": "1708", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1709", "ktype": "K5A", "status": "PROJ"}, {"uid": "1710", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 18, "units": [{"uid": "1801", "ktype": "K2-U01", "status": "PROJ"}, {"uid": "1802", "ktype": "K1B-U02", "status": "PROJ"}, {"uid": "1803", "ktype": "K1A", "status": "PROJ"}, {"uid": "1804", "ktype": "K2-U1804", "status": "PROJ"}, {"uid": "1805", "ktype": "K4-U1805", "status": "PROJ"}, {"uid": "1806", "ktype": "K4-U1806", "status": "PROJ"}, {"uid": "1807", "ktype": "K1C-1", "status": "PROJ"}, {"uid": "1808", "ktype": "K5A", "status": "PROJ"}, {"uid": "1809", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 19, "units": [{"uid": "1901", "ktype": "K1E", "status": "PROJ"}, {"uid": "1902", "ktype": "K1E", "status": "PROJ"}, {"uid": "1903", "ktype": "K6", "status": "PROJ"}, {"uid": "1904", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "1905", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "1906", "ktype": "K7", "status": "PROJ"}, {"uid": "1907", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "1908", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "1909", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "1910", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "1911", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 20, "units": [{"uid": "2001", "ktype": "K1E", "status": "PROJ"}, {"uid": "2002", "ktype": "K1E", "status": "PROJ"}, {"uid": "2003", "ktype": "K6", "status": "PROJ"}, {"uid": "2004", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2005", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2006", "ktype": "K7", "status": "PROJ"}, {"uid": "2007", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2008", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2009", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2010", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2011", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 21, "units": [{"uid": "2101", "ktype": "K1E", "status": "PROJ"}, {"uid": "2102", "ktype": "K1E", "status": "PROJ"}, {"uid": "2103", "ktype": "K6", "status": "PROJ"}, {"uid": "2104", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2105", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2106", "ktype": "K7", "status": "PROJ"}, {"uid": "2107", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2108", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2109", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2110", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2111", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 22, "units": [{"uid": "2201", "ktype": "K1E", "status": "PROJ"}, {"uid": "2202", "ktype": "K1E", "status": "PROJ"}, {"uid": "2203", "ktype": "K6", "status": "PROJ"}, {"uid": "2204", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2205", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2206", "ktype": "K7", "status": "PROJ"}, {"uid": "2207", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2208", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2209", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2210", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2211", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 23, "units": [{"uid": "2301", "ktype": "K1E", "status": "PROJ"}, {"uid": "2302", "ktype": "K1E", "status": "PROJ"}, {"uid": "2303", "ktype": "K6", "status": "PROJ"}, {"uid": "2304", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2305", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2306", "ktype": "K7", "status": "PROJ"}, {"uid": "2307", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2308", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2309", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2310", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2311", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 24, "units": [{"uid": "2401", "ktype": "K1E", "status": "PROJ"}, {"uid": "2402", "ktype": "K1E", "status": "PROJ"}, {"uid": "2403", "ktype": "K6", "status": "PROJ"}, {"uid": "2404", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2405", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2406", "ktype": "K7", "status": "PROJ"}, {"uid": "2407", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2408", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2409", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2410", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2411", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 25, "units": [{"uid": "2501", "ktype": "K1E", "status": "PROJ"}, {"uid": "2502", "ktype": "K1E", "status": "PROJ"}, {"uid": "2503", "ktype": "K6", "status": "PROJ"}, {"uid": "2504", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2505", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2506", "ktype": "K7", "status": "PROJ"}, {"uid": "2507", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2508", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2509", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2510", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2511", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 26, "units": [{"uid": "2601", "ktype": "K1E", "status": "PROJ"}, {"uid": "2602", "ktype": "K1E", "status": "PROJ"}, {"uid": "2603", "ktype": "K6", "status": "PROJ"}, {"uid": "2604", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2605", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2606", "ktype": "K7", "status": "PROJ"}, {"uid": "2607", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2608", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2609", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2610", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2611", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 27, "units": [{"uid": "2701", "ktype": "K1E", "status": "PROJ"}, {"uid": "2702", "ktype": "K1E", "status": "PROJ"}, {"uid": "2703", "ktype": "K6", "status": "PROJ"}, {"uid": "2704", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2705", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2706", "ktype": "K7", "status": "PROJ"}, {"uid": "2707", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2708", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2709", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2710", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2711", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 28, "units": [{"uid": "2801", "ktype": "K1E", "status": "PROJ"}, {"uid": "2802", "ktype": "K1E", "status": "PROJ"}, {"uid": "2803", "ktype": "K6", "status": "PROJ"}, {"uid": "2804", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2805", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2806", "ktype": "K7", "status": "PROJ"}, {"uid": "2807", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2808", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2809", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2810", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2811", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 29, "units": [{"uid": "2901", "ktype": "K1E", "status": "PROJ"}, {"uid": "2902", "ktype": "K1E", "status": "PROJ"}, {"uid": "2903", "ktype": "K6", "status": "PROJ"}, {"uid": "2904", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "2905", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "2906", "ktype": "K7", "status": "PROJ"}, {"uid": "2907", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "2908", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "2909", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "2910", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "2911", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 30, "units": [{"uid": "3001", "ktype": "K1E", "status": "PROJ"}, {"uid": "3002", "ktype": "K1E", "status": "PROJ"}, {"uid": "3003", "ktype": "K6", "status": "PROJ"}, {"uid": "3004", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3005", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3006", "ktype": "K7", "status": "PROJ"}, {"uid": "3007", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3008", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3009", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3010", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3011", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 31, "units": [{"uid": "3101", "ktype": "K1E", "status": "PROJ"}, {"uid": "3102", "ktype": "K1E", "status": "PROJ"}, {"uid": "3103", "ktype": "K6", "status": "PROJ"}, {"uid": "3104", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3105", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3106", "ktype": "K7", "status": "PROJ"}, {"uid": "3107", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3108", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3109", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3110", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3111", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 32, "units": [{"uid": "3201", "ktype": "K1E", "status": "PROJ"}, {"uid": "3202", "ktype": "K1E", "status": "PROJ"}, {"uid": "3203", "ktype": "K6", "status": "PROJ"}, {"uid": "3204", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3205", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3206", "ktype": "K7", "status": "PROJ"}, {"uid": "3207", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3208", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3209", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3210", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3211", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 33, "units": [{"uid": "3301", "ktype": "K1E", "status": "PROJ"}, {"uid": "3302", "ktype": "K1E", "status": "PROJ"}, {"uid": "3303", "ktype": "K6", "status": "PROJ"}, {"uid": "3304", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3305", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3306", "ktype": "K7", "status": "PROJ"}, {"uid": "3307", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3308", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3309", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3310", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3311", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 34, "units": [{"uid": "3401", "ktype": "K1E", "status": "PROJ"}, {"uid": "3402", "ktype": "K1E", "status": "PROJ"}, {"uid": "3403", "ktype": "K6", "status": "PROJ"}, {"uid": "3404", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3405", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3406", "ktype": "K7", "status": "PROJ"}, {"uid": "3407", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3408", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3409", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3410", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3411", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 35, "units": [{"uid": "3501", "ktype": "K1E", "status": "PROJ"}, {"uid": "3502", "ktype": "K1E", "status": "PROJ"}, {"uid": "3503", "ktype": "K6", "status": "PROJ"}, {"uid": "3504", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3505", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3506", "ktype": "K7", "status": "PROJ"}, {"uid": "3507", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3508", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3509", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3510", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3511", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 36, "units": [{"uid": "3601", "ktype": "K1E", "status": "PROJ"}, {"uid": "3602", "ktype": "K1E", "status": "PROJ"}, {"uid": "3603", "ktype": "K6", "status": "PROJ"}, {"uid": "3604", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3605", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3606", "ktype": "K7", "status": "PROJ"}, {"uid": "3607", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3608", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3609", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3610", "ktype": "K5B-1", "status": "PROJ"}, {"uid": "3611", "ktype": "K1D", "status": "PROJ"}]},
+  {"floor": 37, "units": [{"uid": "3701", "ktype": "K1E", "status": "PROJ"}, {"uid": "3702", "ktype": "K1E", "status": "PROJ"}, {"uid": "3703", "ktype": "K6", "status": "PROJ"}, {"uid": "3704", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3705", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3706", "ktype": "K7", "status": "PROJ"}, {"uid": "3707", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3708", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3709", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3710", "ktype": "K5B-2", "status": "PROJ"}]},
+  {"floor": 38, "units": [{"uid": "3801", "ktype": "K1E", "status": "PROJ"}, {"uid": "3802", "ktype": "K1E", "status": "PROJ"}, {"uid": "3803", "ktype": "K6", "status": "PROJ"}, {"uid": "3804", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3805", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3806", "ktype": "K7", "status": "PROJ"}, {"uid": "3807", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3808", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3809", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3810", "ktype": "K5B-2", "status": "PROJ"}]},
+  {"floor": 39, "units": [{"uid": "3901", "ktype": "K1E", "status": "PROJ"}, {"uid": "3902", "ktype": "K1E", "status": "PROJ"}, {"uid": "3903", "ktype": "K6", "status": "PROJ"}, {"uid": "3904", "ktype": "K1F-U04", "status": "PROJ"}, {"uid": "3905", "ktype": "K4-U05", "status": "PROJ"}, {"uid": "3906", "ktype": "K7", "status": "PROJ"}, {"uid": "3907", "ktype": "K1F-U07", "status": "PROJ"}, {"uid": "3908", "ktype": "K4-U08", "status": "PROJ"}, {"uid": "3909", "ktype": "K1C-2", "status": "PROJ"}, {"uid": "3910", "ktype": "K5B-2", "status": "PROJ"}]},
+];
+
+const SERVICE_ORDERS = [
+];
+// DATA_END
+
+// Project values come from the Settings tab via SETTINGS (data block). Defaults = 767.
+const S = Object.assign({ code:'767', name:'767 3rd Ave', titleSuffix:'Concerto Logistics',
+  sub:'Concerto Millwork Dashboards | for stakeholder communication', reportName:'767 3rd Ave', shareLink:'',
+  accent:'#F07A2C', darkest:'#7A3410', clientLogo:'logo-dandamudi.png', clientName:"Dandamudi's Inc",
+  companyLogo:'logo-lion.png', companyLogoDark:'logo-lion-dark.png', partnerLogo:'logo-210.png', partnerName:'210 Design House',
+  portName:'NY/NJ Port', showDamages:true, showSO:true, etaNote:'', dmg1:'', dmg2:'',
+  bookTip:'Container is ready to schedule. Book delivery over email.', printOrient:'portrait', pinHash:'' },
+  (typeof SETTINGS !== 'undefined') ? SETTINGS : {});
+
+// Colours: everything is derived from accent + darkest.
+function hexRgb(h) { h = String(h).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function rgbHex(a) { return '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase(); }
+function mixHex(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return rgbHex(A.map((v, i) => v + (B[i] - v) * t)); }
+function relLum(h) { const c = hexRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function onText(bg, ink) { return (1.05 / (relLum(bg) + 0.05)) >= 3 ? '#fff' : ink; }   // white unless it reads poorly
+function makePalette(a, d) {
+  const W = '#FFFFFF';
+  return { accent:a, dk:d, lt:mixHex(W, a, .22), pale:mixHex(W, a, .10), proj:mixHex(W, a, .28), ldg:mixHex(W, a, .42),
+    ldd:mixHex(W, a, .68), enr:a, inprt:mixHex(a, d, .55), d:d, ink:mixHex(d, '#000000', .35), hoist:mixHex(W, a, .55),
+    projLine:'rgba(' + hexRgb(d).join(',') + ',0.35)' };
+}
+const PAL = makePalette(S.accent, S.darkest);
+(function setColourVars() {
+  const r = document.documentElement && document.documentElement.style;
+  if (!r || !r.setProperty) return;
+  [['--accent','accent'],['--accent-dk','dk'],['--accent-lt','lt'],['--accent-pale','pale'],['--s-proj','proj'],['--s-ldg','ldg'],
+   ['--s-ldd','ldd'],['--s-enr','enr'],['--s-inprt','inprt'],['--s-d','d'],['--s-ink','ink'],['--s-hoist','hoist']].forEach(([k, v]) => r.setProperty(k, PAL[v]));
+})();
+
+const SCOLOR = { PROJ:PAL.proj, LDG:PAL.ldg, LDD:PAL.ldd, ENR:PAL.enr, INPRT:PAL.inprt, D:PAL.d, HOLD:'#9A9A94' };
+const STXT   = { PROJ:PAL.ink, LDG:PAL.ink, LDD:PAL.ink, ENR:onText(PAL.enr, PAL.ink), INPRT:onText(PAL.inprt, PAL.ink), D:onText(PAL.d, PAL.ink), HOLD:'#fff' };
+
+// Project text and links from SETTINGS. Blank link = no Shared Documents tab.
+function applySettings() {
+  const $ = id => document.getElementById(id);
+  const title = S.name + ' | ' + S.titleSuffix;
+  document.title = title;
+  const set = (id, txt) => { const el = $(id); if (el && txt) el.textContent = txt; };
+  set('site-title', title); set('site-sub', S.sub); set('rp-port-name', S.portName);
+  set('eta-note', S.etaNote); set('dmg-line1', S.dmg1); set('dmg-line2', S.dmg2);
+  const img = (id, src, alt) => { const el = $(id); if (!el) return; if (src) { el.src = src; if (alt != null) el.alt = alt; } else el.style.display = 'none'; };
+  img('client-logo', S.clientLogo, S.clientName); img('company-logo', S.companyLogo); img('partner-logo', S.partnerLogo, S.partnerName);
+  const sl = $('share-link'); if (sl) { if (S.shareLink) sl.href = S.shareLink; else sl.style.display = 'none'; }
+  const td = $('tab-dmg'); if (td && !S.showDamages) td.style.display = 'none';
+  const so = $('so-sched'); if (so && !S.showSO) so.style.display = 'none';
+}
+applySettings();
+const ABBR   = { PROJ:'PROJ', LDG:'LDG', LDD:'LDD', ENR:'ENR', INPRT:'INPRT', D:'D', HOLD:'HOLD' };
+const STATUS_ORDER = ['D','INPRT','ENR','LDD','LDG','PROJ'];
+const STATUS_LABEL = { PROJ:'Projected', LDG:'Loading', LDD:'Loaded', ENR:'Sea Freight', INPRT:'In Port', D:'Delivered', HOLD:'On Hold' };
+
+// Escape anything that comes from the spreadsheet before it reaches the DOM.
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Parse YYYY-MM-DD as a LOCAL date. new Date('2026-08-15') is UTC midnight,
+// which renders as Aug 14 in New York.
+function parseISO(s) {
+  if (!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+
+function expandRanges(s) {
+  const ids = [];
+  if (!s || s === '—' || s === '---' || s === '--') return ids;
+  for (const part of String(s).split(/[,;]/)) {
+    const t = part.trim();
+    if (!t) continue;
+    // (?![A-Za-z0-9]) so a label like "3rd Floor Doors" is not read as unit 3
+    let m = /^(\d+)\s*[:\-]\s*(\d+)(?![A-Za-z0-9])/.exec(t);
+    if (m) {
+      let a = +m[1], b = +m[2];
+      if (a > b) { const x = a; a = b; b = x; }
+      if (b - a > 500) continue;
+      for (let i = a; i <= b; i++) ids.push(i);
+      continue;
+    }
+    m = /^(\d+)(?![A-Za-z0-9])/.exec(t);
+    if (m) ids.push(+m[1]);
+  }
+  return ids;
+}
+
+// Floors that actually have kitchens in scope. Floors with none are not
+// part of this package and must not be shown sitting at 0%.
+function scopedFloors() {
+  return BUILDING_MATRIX.filter(f => f.units.some(u => u.ktype !== '--'));
+}
+function kitchenUnits(f) { return f.units.filter(u => u.ktype !== '--'); }
+
+let unitMap = {};
+let UNIT_OWNER = {};
+function initUnitMap() {
+  unitMap = {};
+  UNIT_OWNER = {};
+  for (const c of CONTAINERS)
+    for (const uid of expandRanges(c.units)) {
+      unitMap[uid] = c.status;
+      UNIT_OWNER[uid] = c.num;
+    }
+  Object.assign(unitMap, UNIT_STATUS);
+}
+
+function sw(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  // The matrix panel is display:none until now, so anything measured before
+  // this point read as zero width. Re-measure once it's actually on screen.
+  if (id === 'bldg') syncBldgScroll();
+}
+
+// ISO-8601 week number — weeks start Monday, and week 1 is the one containing
+// the first Thursday of the year. This is the numbering shipping schedules and
+// the Excel "Wk 37" column use. A plain day-of-year/7 is off for most of the
+// year because it ignores where week boundaries actually fall.
+function isoWeek(dt) {
+  const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+  const dayNum = t.getUTCDay() || 7;            // Mon=1 .. Sun=7
+  t.setUTCDate(t.getUTCDate() + 4 - dayNum);    // shift to that week's Thursday
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+}
+
+function initDatePill() {
+  const d = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pill = document.getElementById('today-pill');
+  const todayStr = `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  if (pill) pill.textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  const dmgPill = document.getElementById('dmg-date-pill');
+  if (dmgPill) dmgPill.textContent = todayStr;
+  const wk = isoWeek(d);
+  const wkEl = document.getElementById('today-week');
+  if (wkEl) wkEl.textContent = `Week ${wk}`;
+  const stamp = document.getElementById('updated-stamp');
+  if (stamp && LAST_UPDATED) stamp.textContent = `Updated ${LAST_UPDATED}`;
+}
+
+// ── Container status ring (crisp on high-DPI screens, thin ring, square-swatch legend) ──
+// Function declarations so they are hoisted ahead of the init chain.
+function drawStatusRing(canvas, groups, total) {
+  if (!canvas || !canvas.getContext) return;
+  const S = 160, dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+  canvas.width = S * dpr; canvas.height = S * dpr;
+  if (canvas.style) { canvas.style.width = S + 'px'; canvas.style.height = S + 'px'; }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, S, S);
+  const cx = 80, cy = 80, r = 62, gap = 0.035;
+  let a = -Math.PI / 2;
+  for (const g of groups) {
+    const sl = (g.n / total) * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, a + gap / 2, a + sl - gap / 2);
+    ctx.strokeStyle = g.color; ctx.lineWidth = 12; ctx.lineCap = 'butt'; ctx.stroke();
+    a += sl;
+  }
+  const font = (typeof getComputedStyle === 'function' && document.body) ? getComputedStyle(document.body).fontFamily : 'sans-serif';
+  ctx.fillStyle = '#1C1B18'; ctx.font = '600 30px ' + (font || 'sans-serif');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(total, cx, cy + 1);
+}
+function statusRingLegend(groups) {
+  return groups.map(g =>
+    '<div style="display:flex;align-items:center;gap:6px;font-size:10px;">' +
+      '<span style="width:8px;height:8px;background:' + g.color + ';flex-shrink:0;display:inline-block;"></span>' +
+      '<span style="color:var(--text-2);flex:1;">' + g.label + '</span>' +
+      '<span style="font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;">' + g.n + '</span>' +
+    '</div>').join('');
+}
+function renderStatusRing(canvas, groups, total) {
+  drawStatusRing(canvas, groups, total);
+  const leg = document.getElementById('donut-legend');
+  if (leg) leg.innerHTML = statusRingLegend(groups);
+  // redraw once the web font has loaded so the centre number uses it
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready)
+    document.fonts.ready.then(() => drawStatusRing(canvas, groups, total));
+}
+
+function renderDonut() {
+  // Grouped counts — for donut chart
+  const GROUP_MAP    = { D:'Delivered', INPRT:'Arrived', ENR:'EnRoute', LDD:'EnRoute', LDG:'EnRoute', PROJ:'Projected', HOLD:'Hold' };
+  const GROUP_ORDER  = ['Delivered','Arrived','EnRoute','Projected','Hold'];
+  const GROUP_COLORS = { Delivered:PAL.d, Arrived:PAL.enr, EnRoute:PAL.ldd, Projected:PAL.proj, Hold:'#9A9A94' };
+  const GROUP_LABELS = { Delivered:'Delivered', Arrived:'In Port', EnRoute:'En Route', Projected:'Projected', Hold:'On Hold' };
+  const gCounts = { Delivered:0, Arrived:0, EnRoute:0, Projected:0, Hold:0 };
+  for (const c of CONTAINERS) { const g = GROUP_MAP[c.status]||'Projected'; gCounts[g]++; }
+
+  const canvas = document.getElementById('status-chart');
+  if (!canvas) return;
+  const groups = GROUP_ORDER.filter(g => gCounts[g]).map(g => ({ label: GROUP_LABELS[g], color: GROUP_COLORS[g], n: gCounts[g] }));
+  renderStatusRing(canvas, groups, CONTAINERS.length);
+}
+
+function renderPipeline() {
+  const counts = {};
+  for (const s of STATUS_ORDER) counts[s] = 0;
+  for (const c of CONTAINERS) if (counts[c.status] !== undefined) counts[c.status]++;
+  for (const [s,n] of Object.entries(counts)) {
+    const el = document.getElementById('rp-'+s);
+    if (el) el.textContent = n;
+  }
+}
+
+function renderMetrics() {
+  const totalEl = document.getElementById('m-total');
+  if (totalEl) totalEl.textContent = CONTAINERS.length;
+  const totalSub = document.getElementById('m-total-sub');
+  if (totalSub) {
+    const named = CONTAINERS.filter(c => isNaN(+c.num)).length;
+    totalSub.textContent = named ? (CONTAINERS.length - named) + ' numbered + ' + named + ' named' : 'Apartment tower';
+  }
+
+  // Count delivered KITCHENS off the matrix so unit-level overrides
+  // (partial deliveries) move this number, not just whole containers.
+  const floors = scopedFloors();
+  let delUnits = 0, totalUnits = 0;
+  if (floors.length) {
+    for (const f of floors) for (const u of kitchenUnits(f)) {
+      totalUnits++;
+      if ((unitMap[+u.uid] || u.status) === 'D') delUnits++;
+    }
+  } else {
+    for (const c of CONTAINERS) { totalUnits += (c.unitQty||0); if (c.status === 'D') delUnits += (c.unitQty||0); }
+  }
+  const el = document.getElementById('m-del');
+  if (el) el.textContent = delUnits;
+  const sub = document.getElementById('m-del-sub');
+  if (sub) sub.textContent = 'of ' + (typeof TOTAL_KITCHENS !== 'undefined' && TOTAL_KITCHENS ? TOTAL_KITCHENS : totalUnits);
+}
+
+function renderTransitPerf() {
+  const el = document.getElementById('transit-perf-table');
+  if (!el) return;
+  if (!TRANSIT_PERF.length) { el.innerHTML='<div style="color:var(--text-3);font-size:10px;">No data</div>'; return; }
+  el.innerHTML = TRANSIT_PERF.map(r =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:10px;color:var(--text-2);">${r.label}</span>
+      <span style="font-size:11px;font-weight:600;">${isNaN(+r.value) ? r.value : (+r.value).toFixed(1)}</span>
+    </div>`
+  ).join('');
+}
+
+const MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Given a Date, return "Oct 19 - Oct 23" (Mon-Fri of the week it falls in)
+function weekRangeOf(d) {
+  if (!d || isNaN(d)) return '—';
+  const day = d.getDay();                       // 0=Sun .. 6=Sat
+  const back = (day === 0) ? 6 : day - 1;       // walk back to Monday
+  const mon = new Date(d); mon.setDate(d.getDate() - back);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  return MON3[mon.getMonth()] + ' ' + mon.getDate() + ' - ' + MON3[fri.getMonth()] + ' ' + fri.getDate();
+}
+
+// For PROJ containers: week window of the projected delivery date
+function projWeekRange(iso) {
+  return weekRangeOf(parseISO(iso));
+}
+
+// Load Date has no ISO in the data (e.g. "Sep 24"). Anchor the year off the
+// delivery date, since loading always precedes delivery.
+function projLoadWeekRange(c) {
+  const raw = String(c.loadDate || '').trim();
+  const m = raw.match(/([A-Za-z]{3})[a-z]*\s+(\d{1,2})/);
+  if (!m) return raw || '—';
+  const mi = MON3.indexOf(m[1].charAt(0).toUpperCase() + m[1].slice(1,3).toLowerCase());
+  if (mi < 0) return raw;
+  const del = parseISO(c.deliveryISO);
+  const yr = del ? del.getFullYear() : new Date().getFullYear();
+  let d = new Date(yr, mi, +m[2]);
+  if (del && d > del) d = new Date(yr - 1, mi, +m[2]);   // load date sits in the prior year
+  return weekRangeOf(d);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('ctn-tbody');
+  if (!tbody) return;
+  if (!CONTAINERS.length) {
+    tbody.innerHTML = '<tr><td colspan="12" style="padding:24px;text-align:center;color:var(--text-3);font-size:11px;">No container data. Re-run the update script.</td></tr>';
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Soonest upcoming delivery — highlighted as "next up" in the table.
+  const _next = CONTAINERS
+    .map(c => ({ c, d: parseISO(c.deliveryISO) }))
+    .filter(x => x.d && x.c.status !== 'D' && x.d >= today)
+    .sort((a,b) => a.d - b.d || String(a.c.num).localeCompare(String(b.c.num), undefined, {numeric:true}))[0];
+  const nextNum = _next ? String(_next.c.num) : null;
+
+  tbody.innerHTML = CONTAINERS.map(c => {
+    const isNext = nextNum !== null && String(c.num) === nextNum;
+    const bg=SCOLOR[c.status]||'#ccc', txt=STXT[c.status]||'#fff';
+    const badgeStyle = c.status === 'PROJ'
+      ? `background:transparent;border:1px solid ${PAL.projLine};color:${txt};`
+      : `background:${bg};color:${txt};`;
+    const badge = `<span class="badge" style="${badgeStyle}">${esc(ABBR[c.status]||c.status)}</span>`;
+    const d = parseISO(c.deliveryISO);
+    // In internal view, PROJ containers show their real dates instead of week windows.
+    const isProj = c.status === 'PROJ' && !STAFF;
+    const late = d && !isProj && c.status !== 'D' && d < today;
+    let delCell;
+    if (isProj) {
+      // Projected: show only the Mon-Fri week window, not a hard date
+      delCell = `<span style="font-weight:700;color:var(--text-2);">${esc(projWeekRange(c.deliveryISO))}</span>`;
+    } else if (late) {
+      delCell = `<span style="font-weight:700;">${esc(c.delivery)}</span> <span style="font-size:9px;font-weight:700;color:#B04A2A;">LATE</span>`;
+    } else {
+      delCell = `<span style="font-weight:700;">${esc(c.delivery)}</span>`;
+    }
+    // BOOK tag: ticked BOOKABLE in the Logistics Matrix, not yet confirmed, not delivered.
+    if (c.bookable && !c.confirmed && c.status !== 'D') delCell += ' ' + bookTag(false);
+    /* Internal commentary - staff view only. The text still ships in the page
+       source for everyone, so this hides it from the UI; it does not protect it. */
+    const note = (c.note && STAFF)
+      ? ` <span title="${esc(c.note)}" style="cursor:help;">${noteIcon()}</span>`
+      : '';
+
+    // Extra contents (mockups, replacement parts, items pulled from other
+    // containers). Shown as a compact badge — tap or hover for the detail,
+    // since spelling it out inline would widen the column for every row.
+    const extraTag = (c.extra && String(c.extra).trim())
+      ? ` <span class="extra-tag" tabindex="0" title="${esc(c.extra)}"` +
+        ` data-extra="${esc(c.extra)}"><span class="x-full">+EXTRA</span><span class="x-short">+E</span></span>`
+      : '';
+    const rowCls = [isNext ? 'next-up-row' : '', c.status === 'D' ? 'del-row' : ''].filter(Boolean).join(' ');
+    return `<tr${rowCls ? ' class="' + rowCls + '"' : ''}>
+      <td class="c-num"><span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;"><span class="dot d-${esc(c.status)}"></span><span class="num-txt">CTNR ${esc(c.num)}</span></span></td>
+      <td class="c-status">${badge}</td>
+      <td class="c-code mono" style="font-size:10px;">${esc(c.code||'—')}</td>
+      <td class="c-loadwk staff-col" style="font-size:10px;color:var(--text-3);">${esc(c.week)}</td>
+      <td class="c-loaddate" style="font-size:10px;color:var(--text-3);">${isProj ? esc(projLoadWeekRange(c)) : esc(c.loadDate)}</td>
+      <td class="c-ship staff-col" style="font-size:10px;color:var(--text-3);">${esc(c.shipDate)}</td>
+      <td class="c-vessel staff-col" style="font-size:10px;color:var(--text-3);">${esc(c.vessel)}</td>
+      <td class="c-port" style="font-size:10px;">${isProj ? '—' : esc(c.portArrival)}</td>
+      <td class="c-pdays vcol" style="font-size:10px;color:var(--text-3);">${isProj || !c.portDays || c.portDays === '---' ? '—' : esc(c.portDays)}</td>
+      <td class="c-deliv" style="font-size:10px;">${delCell}</td>
+      <td class="c-dtime vcol" style="font-size:10px;">${isProj ? '—' : esc(c.delivTime||'—')}</td>
+      <td class="c-conf" style="font-size:10px;color:${c.confirmed ? 'var(--text)' : '#D01C1F'};">${c.confirmed?'Confirmed':'ETA'}</td>
+      <td class="c-floor gapl" style="font-size:10px;font-weight:600;"><span class="fl-txt">${esc(c.floors && c.floors !== '---' ? c.floors : '—')}</span>${extraTag}</td>
+      <td class="c-qty vcol" style="font-size:10px;color:var(--text-3);">${c.unitQty || '—'}</td>
+      <td class="c-units" style="font-size:10px;color:var(--text);"><span class="u-txt">${esc(c.units)}</span>${note}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── INTERNAL VIEW ──
+// A convenience toggle, NOT security: everything it reveals is already present
+// in this file's data block and readable via View Source. It exists to keep the
+// contractor-facing table uncluttered, not to protect anything.
+/* The PIN is stored as a SHA-256 digest so the literal isn't sitting in the
+   page source. Be clear-eyed about what that buys: a 5-character PIN falls to
+   an offline brute force in seconds, and every gated field is in the data
+   block whether or not anyone unlocks the view. This hides the string from
+   sight. It is not security.
+   To change the PIN, regenerate the digest of the UPPERCASED value:
+     python -c "import hashlib;print(hashlib.sha256('NEWPIN'.encode()).hexdigest())"
+   crypto.subtle needs a secure context, so this resolves on the published
+   https site but NOT on a local file:// copy - hence the explicit notice
+   rather than a silent 'Nope'. */
+const STAFF_PIN_HASH = S.pinHash;   // SHA-256 of the upper-cased PIN, written by the updater from Settings
+const STAFF_KEY = 'staff' + String(S.code).toLowerCase();
+
+async function staffHash(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+let STAFF = sessionStorage.getItem(STAFF_KEY) === '1';
+
+function noteIcon() {
+  /* Inline SVG, not a glyph. The old &#9432; (U+24D8) is in an obscure Unicode
+     block and fonts without it fall back to a box, which read as a stray '?'.
+     A function declaration, not a const: this is called from the render chain,
+     and a top-level const would sit in the TDZ when applyStaff() runs at init. */
+  return '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+       + 'stroke-width="1.5" style="vertical-align:-1px;color:var(--text-3);">'
+       + '<circle cx="8" cy="8" r="6.3"/><path d="M8 7.3v4"/>'
+       + '<circle cx="8" cy="4.8" r="0.4" fill="currentColor" stroke="none"/></svg>';
+}
+
+function applyStaff() {
+  document.body.classList.toggle('staff-mode', STAFF);
+  // Label stays neutral in both states; the accent border is the only "on" cue.
+  const lbl = document.getElementById('staff-label');
+  if (lbl) lbl.textContent = STAFF ? 'View · full' : 'View';
+  renderTable();
+}
+
+function staffClick() {
+  if (STAFF) {                       // already on -> turn it off, no PIN needed
+    STAFF = false;
+    sessionStorage.removeItem(STAFF_KEY);
+    applyStaff();
+    return;
+  }
+  const box = document.getElementById('staff-pin');
+  if (!box) return;
+  box.classList.add('on');
+  box.value = '';
+  box.focus();
+}
+
+async function staffTry() {
+  const box = document.getElementById('staff-pin');
+  if (!box) return;
+  if (!(window.crypto && crypto.subtle)) {
+    box.value = '';
+    box.placeholder = 'https only';   // file:// has no crypto.subtle
+    setTimeout(() => { box.placeholder = 'PIN'; }, 2200);
+    return;
+  }
+  let digest;
+  try { digest = await staffHash(box.value.trim().toUpperCase()); }
+  catch (e) { digest = null; }
+  if (digest === STAFF_PIN_HASH) {
+    STAFF = true;
+    sessionStorage.setItem(STAFF_KEY, '1');
+    box.classList.remove('on');
+    box.value = '';
+    applyStaff();
+  } else {
+    box.value = '';
+    box.placeholder = 'Nope';
+    setTimeout(() => { box.placeholder = 'PIN'; }, 1200);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const box = document.getElementById('staff-pin');
+  if (!box) return;
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Enter') staffTry();
+    if (e.key === 'Escape') { box.classList.remove('on'); box.value = ''; }
+  });
+  box.addEventListener('blur', () => { if (!box.value) box.classList.remove('on'); });
+});
+
+// ── "+EXTRA" BADGE ──
+// title= tooltips don't exist on touch devices, so tapping the badge shows the
+// contents in the same toast used elsewhere. Delegated, so it survives renders.
+(function () {
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest && e.target.closest('.extra-tag');
+    if (!t) return;
+    e.preventDefault();
+    const txt = t.getAttribute('data-extra') || '';
+    if (txt) showToast('<strong>Extra contents</strong><br>' + txt);
+  });
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest && e.target.closest('.book-tag');
+    if (!t) return;
+    e.preventDefault();
+    showToast('<strong>Ready to book</strong><br>' + t.getAttribute('title'));
+  });
+})();
+
+// ── COPY SCHEDULE (next 10 deliveries, plain text for email) ──
+// • 767 CTN-1 (MEDU7973030) FL 3 -ETA: Mon 9/7
+// • 767 CTN-1 (MEDU7973030) FL 3 -Confirmed: Thu 10/29 10am
+// • 767 CTN-4 FL 3 -Projected: 10/26-10/30      (no code yet -> omitted)
+const COPY_PREFIX = String(S.code);
+const _D2 = n => String(n).padStart(2, '0');          // day is zero-padded
+
+// Mon-Fri window of the week a date falls in: "10/26-10/30"
+function copyWeekRange(iso) {
+  const dt = parseISO(iso);
+  if (!dt) return '—';
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const day = dt.getDay(), back = (day === 0) ? 6 : day - 1;
+  const mon = new Date(dt); mon.setDate(dt.getDate() - back);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  return (mon.getMonth() + 1) + '/' + mon.getDate() + '-' + (fri.getMonth() + 1) + '/' + fri.getDate();
+}
+
+// "10:00 AM" -> "10am", "10:30 AM" -> "10:30am", "12:00pm" -> "12pm"; anything else unchanged
+function copyTime(t) {
+  const m = String(t).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?$/i);
+  if (!m) return String(t).trim();
+  return m[1] + (m[2] && m[2] !== '00' ? ':' + m[2] : '') + m[3].toLowerCase() + 'm';
+}
+
+function scheduleLine(c, d) {
+  const days   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const isProj = c.status === 'PROJ';
+
+  const blank = v => !v || v === '--' || v === '---' || v === '—';
+  const code  = blank(c.code)   ? '' : ' (' + c.code + ')';   // omitted entirely when absent
+  const fl    = blank(c.floors) ? '—' : c.floors;
+
+  // Projected -> week window with a leading space after the colon.
+  // Otherwise -> weekday + zero-padded date, no space after the colon.
+  // A delivery time is only meaningful once there's a firm date, so it is
+  // appended to ETA/Confirmed lines only — never to an estimated window.
+  const tm = blank(c.delivTime) ? '' : ' ' + copyTime(c.delivTime);
+
+  const tail = isProj
+    ? 'Projected: ' + copyWeekRange(c.deliveryISO)
+    : (c.confirmed ? 'Confirmed: ' : 'ETA: ') +
+      days[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + tm;
+
+  return '• ' + COPY_PREFIX + ' CTN-' + c.num + code + ' FL ' + fl + ' -' + tail;
+}
+
+function copySchedule(btn) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rows = CONTAINERS
+    .map(c => ({ c, d: parseISO(c.deliveryISO) }))
+    .filter(x => x.d && x.c.status !== 'D' && x.d >= today)
+    .sort((a,b) => a.d - b.d || String(a.c.num).localeCompare(String(b.c.num), undefined, {numeric:true}))
+    .slice(0, 10);
+
+  if (!rows.length) { alert('No upcoming deliveries to copy.'); return; }
+
+  const text = rows.map(x => scheduleLine(x.c, x.d)).join('\n');
+  const done = () => {
+    const orig = btn.innerHTML;
+    btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  };
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+  } else {
+    fallback(text, done);
+  }
+
+  function fallback(t, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+// ── COPY NEXT UP (copy icon on the Next Up card) ──
+// Same containers the card shows (past due first, then the next 5), same line
+// format as Copy next 10. Ready-to-book lines are bold when pasted into email
+// (HTML clipboard) and wrapped in *...* in plain text (bold in Teams/WhatsApp).
+function nextUpRows() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dated = CONTAINERS
+    .map(c => ({ c, d: parseISO(c.deliveryISO) }))
+    .filter(x => x.d && x.c.status !== 'D')
+    .sort((a,b) => a.d - b.d || String(a.c.num).localeCompare(String(b.c.num), undefined, {numeric:true}));
+  return dated.filter(x => x.d < today).slice(0,3).concat(dated.filter(x => x.d >= today).slice(0,5));
+}
+function copyNextUp(btn) {
+  const rows = nextUpRows();
+  if (!rows.length) { alert('No upcoming deliveries to copy.'); return; }
+  const isBook = c => c.bookable && !c.confirmed && c.status !== 'D';
+  const lines = rows.map(x => ({ t: scheduleLine(x.c, x.d), b: isBook(x.c) }));
+  const text = lines.map(l => l.b ? l.t.replace(/^• (.*)$/, '• *$1*') : l.t).join('\n');
+  const html = '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;">' +
+    lines.map(l => l.b ? '<b>' + esc(l.t) + '</b>' : esc(l.t)).join('<br>') + '</div>';
+  const done = () => { btn.classList.add('done'); btn.title = 'Copied'; setTimeout(() => { btn.classList.remove('done'); btn.title = 'Copy these deliveries for an email'; }, 2000); };
+  const plain = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(legacy);
+    else legacy();
+  };
+  function legacy() {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    navigator.clipboard.write([new ClipboardItem({
+      'text/html':  new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([text], { type: 'text/plain' })
+    })]).then(done).catch(plain);
+  } else plain();
+}
+
+// BOOK flag: one SVG polygon (box + point) with BOOK drawn as Barlow Bold outlines,
+// pre-centred in the box, so it renders identically in every browser and font setting.
+// big = Next Up card size. Paths generated from barlow-latin-700 (cap 7px / 5px).
+const BOOK_GEO = {
+  big:   { H: 13, b: 32, d: 'M7.76 6.41Q8.71 6.9 8.71 8.04Q8.71 9.01 8.04 9.5Q7.38 10 6.32 10H3.73Q3.68 10 3.64 9.96Q3.61 9.93 3.61 9.88V3.12Q3.61 3.07 3.64 3.04Q3.68 3 3.73 3H6.24Q8.61 3 8.61 4.92Q8.61 5.92 7.76 6.35Q7.7 6.38 7.76 6.41ZM5.02 4.26V5.82Q5.02 5.87 5.07 5.87H6.24Q6.71 5.87 6.97 5.65Q7.23 5.43 7.23 5.05Q7.23 4.66 6.97 4.44Q6.71 4.21 6.24 4.21H5.07Q5.02 4.21 5.02 4.26ZM7.29 7.9Q7.29 7.49 7.04 7.25Q6.78 7.02 6.31 7.02H5.07Q5.02 7.02 5.02 7.07V8.73Q5.02 8.78 5.07 8.78H6.32Q6.78 8.78 7.04 8.54Q7.29 8.31 7.29 7.9ZM10.07 7.57V5.43Q10.07 4.69 10.4 4.12Q10.73 3.55 11.32 3.23Q11.92 2.92 12.7 2.92Q13.49 2.92 14.08 3.23Q14.68 3.55 15.01 4.12Q15.34 4.69 15.34 5.43V7.57Q15.34 8.32 15.01 8.9Q14.68 9.48 14.08 9.79Q13.49 10.11 12.7 10.11Q11.92 10.11 11.32 9.79Q10.73 9.47 10.4 8.89Q10.07 8.32 10.07 7.57ZM13.93 7.62V5.42Q13.93 4.84 13.59 4.48Q13.26 4.13 12.7 4.13Q12.15 4.13 11.81 4.48Q11.48 4.84 11.48 5.42V7.62Q11.48 8.2 11.81 8.55Q12.15 8.9 12.7 8.9Q13.25 8.9 13.59 8.55Q13.93 8.2 13.93 7.62ZM16.68 7.57V5.43Q16.68 4.69 17.01 4.12Q17.34 3.55 17.93 3.23Q18.53 2.92 19.31 2.92Q20.1 2.92 20.69 3.23Q21.29 3.55 21.62 4.12Q21.95 4.69 21.95 5.43V7.57Q21.95 8.32 21.62 8.9Q21.29 9.48 20.69 9.79Q20.1 10.11 19.31 10.11Q18.53 10.11 17.93 9.79Q17.34 9.47 17.01 8.89Q16.68 8.32 16.68 7.57ZM20.54 7.62V5.42Q20.54 4.84 20.2 4.48Q19.87 4.13 19.31 4.13Q18.76 4.13 18.42 4.48Q18.09 4.84 18.09 5.42V7.62Q18.09 8.2 18.42 8.55Q18.76 8.9 19.31 8.9Q19.86 8.9 20.2 8.55Q20.54 8.2 20.54 7.62ZM23.43 9.88V3.12Q23.43 3.07 23.46 3.04Q23.5 3 23.55 3H24.71Q24.77 3 24.8 3.04Q24.84 3.07 24.84 3.12V5.92Q24.84 5.95 24.86 5.96Q24.88 5.96 24.9 5.94L27.21 3.07Q27.27 3 27.36 3H28.68Q28.76 3 28.78 3.04Q28.8 3.09 28.76 3.15L26.53 6Q26.5 6.04 26.52 6.07L28.88 9.86Q28.9 9.92 28.9 9.93Q28.9 10 28.8 10H27.48Q27.38 10 27.34 9.92L25.55 7.04Q25.55 7.02 25.53 7.02Q25.51 7.02 25.48 7.04L24.86 7.83Q24.84 7.87 24.84 7.89V9.88Q24.84 9.93 24.8 9.96Q24.77 10 24.71 10H23.55Q23.5 10 23.46 9.96Q23.43 9.93 23.43 9.88Z' },
+  small: { H: 11, b: 24, d: 'M6.18 5.44Q6.86 5.79 6.86 6.6Q6.86 7.29 6.39 7.65Q5.92 8 5.15 8H3.3Q3.27 8 3.24 7.97Q3.22 7.95 3.22 7.91V3.09Q3.22 3.05 3.24 3.02Q3.27 3 3.3 3H5.1Q6.79 3 6.79 4.37Q6.79 5.09 6.18 5.39Q6.14 5.41 6.18 5.44ZM4.23 3.9V5.01Q4.23 5.05 4.26 5.05H5.1Q5.43 5.05 5.62 4.89Q5.8 4.74 5.8 4.46Q5.8 4.19 5.62 4.03Q5.43 3.86 5.1 3.86H4.26Q4.23 3.86 4.23 3.9ZM5.85 6.5Q5.85 6.21 5.67 6.04Q5.48 5.87 5.15 5.87H4.26Q4.23 5.87 4.23 5.91V7.09Q4.23 7.13 4.26 7.13H5.15Q5.48 7.13 5.67 6.96Q5.85 6.79 5.85 6.5ZM7.83 6.26V4.74Q7.83 4.21 8.07 3.8Q8.3 3.39 8.73 3.17Q9.15 2.94 9.71 2.94Q10.28 2.94 10.7 3.17Q11.12 3.39 11.36 3.8Q11.6 4.21 11.6 4.74V6.26Q11.6 6.8 11.36 7.21Q11.12 7.63 10.7 7.85Q10.28 8.08 9.71 8.08Q9.15 8.08 8.73 7.85Q8.3 7.62 8.07 7.21Q7.83 6.8 7.83 6.26ZM10.59 6.3V4.73Q10.59 4.31 10.35 4.06Q10.11 3.81 9.71 3.81Q9.32 3.81 9.08 4.06Q8.84 4.31 8.84 4.73V6.3Q8.84 6.71 9.08 6.96Q9.32 7.21 9.71 7.21Q10.1 7.21 10.35 6.96Q10.59 6.71 10.59 6.3ZM12.55 6.26V4.74Q12.55 4.21 12.79 3.8Q13.02 3.39 13.45 3.17Q13.87 2.94 14.43 2.94Q15 2.94 15.42 3.17Q15.85 3.39 16.08 3.8Q16.32 4.21 16.32 4.74V6.26Q16.32 6.8 16.08 7.21Q15.85 7.63 15.42 7.85Q15 8.08 14.43 8.08Q13.87 8.08 13.45 7.85Q13.02 7.62 12.79 7.21Q12.55 6.8 12.55 6.26ZM15.31 6.3V4.73Q15.31 4.31 15.07 4.06Q14.83 3.81 14.43 3.81Q14.04 3.81 13.8 4.06Q13.56 4.31 13.56 4.73V6.3Q13.56 6.71 13.8 6.96Q14.04 7.21 14.43 7.21Q14.82 7.21 15.07 6.96Q15.31 6.71 15.31 6.3ZM17.38 7.91V3.09Q17.38 3.05 17.4 3.02Q17.42 3 17.46 3H18.3Q18.33 3 18.36 3.02Q18.38 3.05 18.38 3.09V5.09Q18.38 5.11 18.4 5.11Q18.41 5.11 18.42 5.1L20.07 3.05Q20.12 3 20.18 3H21.12Q21.18 3 21.2 3.03Q21.21 3.06 21.18 3.11L19.59 5.14Q19.57 5.17 19.58 5.19L21.27 7.9Q21.28 7.94 21.28 7.95Q21.28 8 21.21 8H20.27Q20.2 8 20.17 7.94L18.9 5.89Q18.89 5.87 18.88 5.87Q18.86 5.87 18.85 5.89L18.4 6.45Q18.38 6.48 18.38 6.49V7.91Q18.38 7.95 18.36 7.97Q18.33 8 18.3 8H17.46Q17.42 8 17.4 7.97Q17.38 7.95 17.38 7.91Z' }
+};
+function bookTag(big) {
+  const g = big ? BOOK_GEO.big : BOOK_GEO.small, h = g.H, W = g.b + h / 2;
+  const T = 1.4 * Math.SQRT2;   // angled edge thickness 1.4px, measured square to the edge
+  return '<span class="book-tag' + (big ? ' nu-book' : '') + '" tabindex="0" title="' + esc(S.bookTip) + '">' +
+    '<svg width="' + W + '" height="' + h + '" viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="BOOK">' +
+    // Outer shape in accent, inner in white: 1px sides, the angled point edges
+    // a touch heavier (T) so they read as the same weight as the straight sides.
+    '<polygon class="bt-o" points="0,0 ' + g.b + ',0 ' + W + ',' + h / 2 + ' ' + g.b + ',' + h + ' 0,' + h + '"/>' +
+    '<polygon class="bt-i" points="1,1 ' + (g.b + 1 - T) + ',1 ' + (W - T) + ',' + h / 2 + ' ' + (g.b + 1 - T) + ',' + (h - 1) + ' 1,' + (h - 1) + '"/>' +
+    '<path d="' + g.d + '"/></svg></span>';
+}
+
+function renderNextUp() {
+  const el = document.getElementById('next-up-list');
+  if (!el) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dated = CONTAINERS
+    .map(c => ({ c, d: parseISO(c.deliveryISO) }))
+    .filter(x => x.d && x.c.status !== 'D')
+    .sort((a,b) => a.d - b.d || String(a.c.num).localeCompare(String(b.c.num), undefined, {numeric:true}));
+
+  const overdue  = dated.filter(x => x.d <  today);
+  const upcoming = dated.filter(x => x.d >= today).slice(0,5);
+  const undated  = CONTAINERS.filter(c => c.status !== 'D' && !parseISO(c.deliveryISO)
+                                     && c.delivery && c.delivery !== '---' && c.delivery !== '—');
+
+  if (!overdue.length && !upcoming.length && !undated.length) {
+    el.innerHTML='<div style="color:var(--text-3);font-size:11px;">No upcoming deliveries</div>'; return;
+  }
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function row(x, isLate) {
+    const c = x.c, d = x.d;
+    const daysAway = Math.round((d - today) / 86400000);
+    const daysStr = daysAway === 0 ? 'Today' : (isLate ? Math.abs(daysAway) + 'd late' : daysAway + 'd');
+    const sLabel = STATUS_LABEL[c.status] || c.status;
+    const sColor = SCOLOR[c.status] || '#9A9A94';
+    // Label text darkened when the status colour is too pale to read on white
+    const sText = (1.05 / (relLum(sColor) + 0.05)) >= 3 ? sColor : mixHex(sColor, PAL.d, .6);
+    const floorStr = c.floors && c.floors !== '---' ? ' · FL ' + esc(c.floors) : '';
+    const noteStr = c.note ? ` <span title="${esc(c.note)}" style="color:var(--text-3);cursor:help;">&#9432;</span>` : '';
+    const isProj = c.status === 'PROJ';
+    const dateStr = isProj
+      ? `${projWeekRange(c.deliveryISO)} <span class="nu-tag">[Projected]</span>`
+      : `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}${(c.delivTime && !['--','---','—'].includes(c.delivTime)) ? ', ' + esc(c.delivTime) : ''} <span class="nu-tag">[${c.confirmed ? 'Confirmed' : 'ETA'}]</span>${(c.bookable && !c.confirmed && c.status !== 'D') ? ' ' + bookTag(true) : ''}`;
+    return `<div class="nu-row">
+      <div class="nu-date">CTN ${esc(c.num)} &nbsp;·&nbsp; ${dateStr}</div>
+      <div class="nu-info">${floorStr ? floorStr.replace(/^ · /, '') + ' &nbsp;·&nbsp; ' : ''}<span style="color:${sColor};font-weight:700;">●</span><span class="nu-slabel" style="color:${sText};font-weight:700;"> ${sLabel}</span><span class="nu-days" style="${isLate?'color:#B04A2A;font-weight:700;':''}"> &nbsp;·&nbsp; ${daysStr}</span>${noteStr}</div>
+    </div>`;
+  }
+
+  let html = '<div>';
+  if (overdue.length) {
+    html += `<div style="font-size:9px;font-weight:700;color:#B04A2A;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Past due &#183; ${overdue.length}</div>`;
+    html += overdue.slice(0,3).map(x => row(x, true)).join('');
+    if (overdue.length > 3) html += `<div style="font-size:10px;color:var(--text-3);margin-bottom:6px;">+ ${overdue.length-3} more past due</div>`;
+    html += '<div style="height:8px;"></div>';
+  }
+  html += upcoming.map(x => row(x, false)).join('');
+  if (undated.length) {
+    html += `<div style="font-size:10px;color:var(--text-3);margin-top:8px;">${undated.length} container(s) with no firm date: ${undated.slice(0,4).map(c=>esc(c.num)).join(', ')}${undated.length>4?'…':''}</div>`;
+  }
+  el.innerHTML = html + '</div>';
+}
+
+function renderMiniMatrix() {
+  const grid = document.getElementById('mini-matrix-grid');
+  if (!grid) return;
+  // Whole tower, top-down. Floors with no kitchens yet render as empty cells.
+  const floors = [...BUILDING_MATRIX].sort((a,b) => b.floor - a.floor);
+  let maxSuf = 0;
+  for (const f of floors) for (const u of f.units) maxSuf = Math.max(maxSuf, +u.uid % 100);
+  // Rows and cells flex to fill the card's height instead of sitting at a
+  // fixed 5px, so the grid doesn't leave dead space under it.
+  let html = '<div style="display:flex;flex-direction:column;gap:1px;flex:1;min-height:0;">';
+  for (const f of floors) {
+    html += '<div style="display:flex;gap:1px;flex:1;min-height:5px;justify-content:center;">';
+    // One slot per unit number (01..highest on any floor) so the columns line
+    // up; a unit number that doesn't exist on this floor is an empty slot.
+    const bySuf = {};
+    for (const u of f.units) bySuf[+u.uid % 100] = u;
+    for (let k = 1; k <= maxSuf; k++) {
+      const u = bySuf[k];
+      if (!u) { html += '<div style="flex:1 1 4px;min-width:3px;max-width:9px;"></div>'; continue; }
+      const st = unitMap[+u.uid] || u.status;
+      const bg = (st && st !== '--') ? (SCOLOR[st]||'#e0ddd8') : '#e0ddd8';
+      html += `<div style="flex:1 1 4px;min-width:3px;max-width:9px;background:${bg};border-radius:1px;" title="${esc(u.uid)}: ${esc(st||'N/A')}"></div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  grid.innerHTML = html;
+}
+
+// Hoist units — unit suffixes 50 and 51 on every floor.
+const HOIST_SUFFIX = new Set([50, 51]);
+
+let _bldgAsc = true;   // default: bottom-up (lowest floor first)
+
+function renderBuildingMatrix() {
+  const grid = document.getElementById('bldg-grid');
+  if (!grid) return;
+
+  // Build merged uid→{ktype,status} from BUILDING_MATRIX + unitMap overrides
+  const bm = {};
+  for (const f of BUILDING_MATRIX)
+    for (const u of f.units)
+      bm[u.uid] = { ktype: u.ktype, status: unitMap[+u.uid] || u.status };
+
+  const floors = [...BUILDING_MATRIX].sort((a,b) => _bldgAsc ? a.floor - b.floor : b.floor - a.floor);
+  if (!floors.length) {
+    grid.innerHTML = '<div style="padding:24px;color:var(--text-3);font-size:11px;">No building matrix data. Re-run the update script.</div>';
+    return;
+  }
+
+  // Unit column suffixes, derived from the data (not hard-coded to 58)
+  let maxSuffix = 1;
+  for (const f of floors) for (const u of f.units) maxSuffix = Math.max(maxSuffix, +u.uid % 100);
+  const unitCols = [];
+  for (let u = 1; u <= maxSuffix; u++) unitCols.push(String(u).padStart(2,'0'));
+
+  let html = '<table class="bldg-matrix"><thead><tr>';
+  html += '<th style="width:52px;min-width:52px;"></th>';
+  for (const uc of unitCols) html += `<th>${uc}</th>`;
+  html += '</tr></thead><tbody>';
+
+  // M1: floors with no kitchen types yet collapse into one row ("Floors 29–13").
+  let emptyRun = [];
+  const flushEmpty = () => {
+    if (!emptyRun.length) return;
+    const lbl = emptyRun.length === 1 ? String(emptyRun[0]) : emptyRun[0] + '–' + emptyRun[emptyRun.length - 1];
+    html += `<tr class="bm-empty-run"><td class="bm-floor-lbl"><div class="bm-fl-num" style="font-size:12px;">${lbl}</div></td>` +
+            `<td colspan="${unitCols.length}" style="padding:10px 12px;font-size:12px;color:var(--text-2);text-align:left;border:none;">Floors ${lbl} — not yet scheduled (no kitchen types assigned)</td></tr>`;
+    emptyRun = [];
+  };
+  for (const f of floors) {
+    if (!kitchenUnits(f).length) { emptyRun.push(f.floor); continue; }
+    flushEmpty();
+    // Progress counts only units that have a kitchen in this package.
+    const inScope = kitchenUnits(f);
+    let delCount = 0;
+    for (const u of inScope) { if ((unitMap[+u.uid] || u.status) === 'D') delCount++; }
+    const totalUnits = inScope.length;
+    const pct = totalUnits > 0 ? Math.round(delCount / totalUnits * 100) : 0;
+
+    // No kitchens assigned on this floor yet - show "—" rather than 0/58 · 0%,
+    // which would read as "nothing delivered" instead of "not scheduled yet".
+    const progress = totalUnits > 0
+      ? `<div class="bm-fl-row"><span class="bm-fl-lbl">D</span><span>${delCount}/${totalUnits}</span></div>
+      <div class="bm-fl-pct">${pct}%</div>`
+      : `<div class="bm-fl-row" title="No kitchen types assigned yet"><span style="color:var(--text-3);">&#8212;</span></div>`;
+
+    html += '<tr>';
+    html += `<td class="bm-floor-lbl">
+      <div class="bm-fl-num">${f.floor}</div>
+      ${progress}
+    </td>`;
+
+    for (const uc of unitCols) {
+      const uid = String(f.floor * 100 + parseInt(uc, 10));
+      const d = bm[uid];
+      if (!d) {
+        // Unit number not in the building matrix (e.g. x59 on a 58-unit floor): no card at all.
+        html += '<td class="bm-cell bm-cell-none"></td>';
+        continue;
+      }
+      const st = d.status;
+      const kt = d.ktype;
+      const isNA = st === '--';
+      // Hoist units (suffix 50 / 51) — the whole unit card is outlined.
+      const isHoist = HOIST_SUFFIX.has(+uid % 100);
+      let ktHtml;
+      if (isNA) {
+        // No container yet: still show the kitchen type (grey), TBD lighter.
+        ktHtml = (kt && kt !== '--')
+          ? '<div class="bm-ktype bm-ktype-na bm-ktype-nosched' + (kt === 'TBD' ? ' bm-ktype-tbd' : '') + '">' + esc(kt) + '</div>'
+          : '<div class="bm-ktype bm-ktype-na">—</div>';
+      } else if (st === 'PROJ') {
+        ktHtml = '<div class="bm-ktype bm-ktype-proj">' + (kt === '--' ? '—' : esc(kt)) + '</div>';
+      } else {
+        const bg = SCOLOR[st] || PAL.lt;
+        const tc = STXT[st] || PAL.ink;
+        ktHtml = '<div class="bm-ktype" style="background:' + bg + ';color:' + tc + ';">' + (kt === '--' ? esc(st) : esc(kt)) + '</div>';
+      }
+      const owner = UNIT_OWNER[+uid];
+      const ownerStr = owner ? ' · CTN ' + owner : ' · no container';
+      html += '<td class="bm-cell" data-uid="' + esc(uid) + '" data-kt="' + esc(kt) + '" data-st="' + esc(st) +
+              '" data-ctn="' + esc(owner == null ? '' : String(owner)) + '"' +
+              ' title="' + esc(uid + ': ' + kt + ' · ' + (STATUS_LABEL[st] || st) + ownerStr) + '">' +
+              '<div class="bm-card' + (isHoist ? ' bm-hoist' : '') + '"><div class="bm-card-id">' + esc(uid) + '</div>' + ktHtml + '</div></td>';
+    }
+    html += '</tr>';
+  }
+
+  flushEmpty();
+  html += '</tbody></table>';
+  grid.innerHTML = html;
+  syncBldgScroll();   // content width changes with the top/bottom toggle
+}
+
+// ── MIRROR SCROLLBAR FOR THE BUILDING MATRIX ──
+// The matrix is ~2800px wide and ~1500px tall, so the real scrollbar sits a
+// full screen below where you're looking. This keeps a synced one at the top.
+// Width of the frozen floor-label column, so the mirror bar can start where
+// the scrollable units actually begin. Measured once from the rendered table.
+let _bldgInset = null;
+function bldgInset(grid) {
+  if (_bldgInset) return _bldgInset;               // 0 is not a valid cached value
+  if (!grid.clientWidth) return 58;                // panel still hidden — can't measure
+  if (grid.scrollLeft !== 0) return 58;            // can't measure mid-scroll
+  const tbl  = grid.querySelector('table');
+  const cell = grid.querySelector('tbody tr > td:nth-child(2)');   // first unit cell
+  if (tbl && cell) {
+    const v = Math.round(Math.max(0,
+      cell.getBoundingClientRect().left - tbl.getBoundingClientRect().left));
+    if (v > 0) _bldgInset = v;                     // only cache a real measurement
+    return v || 58;
+  }
+  return 58;
+}
+
+function syncBldgScroll() {
+  const grid   = document.getElementById('bldg-grid');
+  const strip  = document.getElementById('bldg-scroll-top');
+  const spacer = document.getElementById('bldg-scroll-spacer');
+  if (!grid || !strip || !spacer) return;
+
+  // Nothing is measurable while the panel is display:none — bail rather than
+  // caching a zero width, which would leave the bar with no thumb.
+  if (!grid.clientWidth) return;
+
+  // Start the bar past the frozen floor column, and shorten the spacer to match
+  // so both scrollbars travel exactly the same distance.
+  const inset = bldgInset(grid);
+  strip.style.marginLeft = inset + 'px';
+  spacer.style.width = Math.max(0, grid.scrollWidth - inset) + 'px';
+
+  // Always visible on desktop — no screen is wide enough to show all 58 units,
+  // so the bar is never redundant. Mobile hides it via CSS instead.
+  strip.style.display = '';
+
+  if (strip._synced) return;          // bind the two-way sync only once
+  strip._synced = true;
+  let lock = false;                   // stops the two handlers echoing each other
+  strip.addEventListener('scroll', () => {
+    if (lock) return;
+    lock = true; grid.scrollLeft = strip.scrollLeft; lock = false;
+  });
+  grid.addEventListener('scroll', () => {
+    if (lock) return;
+    lock = true; strip.scrollLeft = grid.scrollLeft; lock = false;
+  });
+  window.addEventListener('resize', syncBldgScroll);
+}
+
+// ── BUILDING MATRIX UNIT PREVIEW ──
+// Hover on desktop, tap on mobile. Delegated off #bldg-grid so it survives
+// every re-render (only the grid's children get replaced, not the grid).
+function initBldgPreview() {
+  const grid = document.getElementById('bldg-grid');
+  if (!grid || grid._bmpInit) return;
+  grid._bmpInit = true;
+
+  const pop = document.createElement('div');
+  pop.className = 'bmp';
+  document.body.appendChild(pop);
+
+  const ctnByNum = n => CONTAINERS.find(c => String(c.num) === String(n));
+
+  function pill(st) {
+    if (!st || st === '--') {
+      return '<span class="bmp-val" style="color:var(--text-3);font-weight:400;">Not in package</span>';
+    }
+    return '<span class="bmp-pill" style="background:' + (SCOLOR[st] || '#e0ddd8') + ';color:' +
+           (STXT[st] || '#5A5A54') + ';">' + esc(STATUS_LABEL[st] || st) + '</span>';
+  }
+
+  function build(td) {
+    const uid = td.getAttribute('data-uid');
+    if (!uid) return null;
+    const kt  = td.getAttribute('data-kt') || '--';
+    const st  = td.getAttribute('data-st') || '--';
+    const num = td.getAttribute('data-ctn') || '';
+    const c   = num ? ctnByNum(num) : null;
+
+    const hoistTag = HOIST_SUFFIX.has(+uid % 100)
+      ? ' <span style="font-size:9px;font-weight:600;color:' + PAL.inprt + ';">HOIST</span>' : '';
+    let h = '<div class="bmp-id">Unit ' + esc(uid) + hoistTag + '</div>';
+    h += '<div class="bmp-row"><span class="bmp-lbl">Kitchen</span><span class="bmp-val">' +
+         pill(st) + '</span></div>';
+    if (kt && kt !== '--') {
+      h += '<div class="bmp-row"><span class="bmp-lbl">Type</span>' +
+           '<span class="bmp-val">' + esc(kt) + '</span></div>';
+    }
+    h += '<div class="bmp-sep"></div>';
+    if (c) {
+      const isProj = c.status === 'PROJ';
+      const deliv  = isProj ? projWeekRange(c.deliveryISO) : c.delivery;
+      h += '<div class="bmp-row"><span class="bmp-lbl">Container</span>' +
+           '<span class="bmp-val">CTN ' + esc(String(c.num)) + '</span></div>';
+      h += '<div class="bmp-row"><span class="bmp-lbl">' + (isProj ? 'Est. delivery' : 'Delivery') +
+           '</span><span class="bmp-val">' + esc(deliv) + '</span></div>';
+    } else {
+      h += '<div class="bmp-row"><span class="bmp-lbl">Container</span>' +
+           '<span class="bmp-val" style="color:var(--text-3);font-weight:400;">Not assigned</span></div>';
+    }
+    return h;
+  }
+
+  function place(td) {
+    const r = td.getBoundingClientRect();
+    pop.style.visibility = 'hidden';
+    pop.classList.add('on');
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let left = r.left + r.width / 2 - pw / 2;
+    let top  = r.top - ph - 8;                       // prefer above the cell
+    if (top < 8) top = r.bottom + 8;                 // flip below if clipped
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+    top  = Math.max(8, Math.min(top,  window.innerHeight - ph - 8));
+    pop.style.left = left + 'px';
+    pop.style.top  = top + 'px';
+    pop.style.visibility = '';
+  }
+
+  let pinned = null;                                  // tapped cell (mobile)
+  function show(td) { const h = build(td); if (!h) return; pop.innerHTML = h; place(td); }
+  function hide()   { pop.classList.remove('on'); }
+
+  const cellOf = e => e.target.closest && e.target.closest('.bm-cell[data-uid]');
+
+  grid.addEventListener('mouseover', e => {
+    if (pinned) return;
+    const td = cellOf(e); if (td) show(td); else hide();
+  });
+  grid.addEventListener('mouseleave', () => { if (!pinned) hide(); });
+
+  // Tap to pin on touch devices; tap the same cell or anywhere else to dismiss.
+  grid.addEventListener('click', e => {
+    const td = cellOf(e);
+    if (!td) { pinned = null; hide(); return; }
+    if (pinned === td) { pinned = null; hide(); return; }
+    pinned = td; show(td);
+  });
+  document.addEventListener('click', e => {
+    if (!grid.contains(e.target)) { pinned = null; hide(); }
+  });
+  window.addEventListener('scroll', () => { pinned = null; hide(); }, true);
+  window.addEventListener('resize', () => { pinned = null; hide(); });
+}
+
+function setBldgDir(asc) {
+  _bldgAsc = asc;
+  const onS  = 'font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--accent);cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-family:inherit;';
+  const offS = 'font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--text-2);font-weight:400;font-family:inherit;';
+  document.getElementById('btn-top-down').setAttribute('style', asc ? offS : onS);
+  document.getElementById('btn-bottom-up').setAttribute('style', asc ? onS : offS);
+  renderBuildingMatrix();
+}
+
+function initFloorLabel() {
+  const el = document.getElementById('bldg-scope-label');
+  if (!el) return;
+  const fl = BUILDING_MATRIX.map(f => f.floor).sort((a,b) => a-b);
+  el.textContent = fl.length
+    ? 'Unit Delivery Status · Floors ' + fl[0] + '–' + fl[fl.length-1]
+    : 'Unit Delivery Status';
+}
+
+// ── DAMAGE REPORT (session-only) ──
+let SESSION_ITEMS = [];
+
+function renderSession() {
+  const n = SESSION_ITEMS.length;
+  const countEl = document.getElementById('dmg-rep-count');
+  const emptyEl = document.getElementById('dmg-rep-empty');
+  const tableEl = document.getElementById('dmg-rep-table');
+  if (countEl) countEl.textContent = n + ' item' + (n !== 1 ? 's' : '') + ' in this report';
+  if (emptyEl) emptyEl.style.display = n === 0 ? 'block' : 'none';
+  if (tableEl) tableEl.style.display = n > 0 ? 'block' : 'none';
+  const btnSend  = document.getElementById('btn-send');
+  const btnCopy  = document.getElementById('btn-copy');
+  const btnClear = document.getElementById('btn-clear');
+  if (btnSend)  btnSend.style.display  = n > 0 ? '' : 'none';
+  if (btnCopy)  btnCopy.style.display  = n > 0 ? '' : 'none';
+  if (btnClear) btnClear.style.display = n > 0 ? '' : 'none';
+  const tbody = document.getElementById('dmg-session-tbody');
+  if (tbody) tbody.innerHTML = SESSION_ITEMS.map((item, idx) => `<tr>
+    <td style="font-weight:600">${item.unit}</td>
+    <td>${item.code || '&#8212;'}</td>
+    <td>${item.itemdesc || '&#8212;'}</td>
+    <td>${item.issuetype || '&#8212;'}</td>
+    <td>${item.issue}</td>
+    <td><button onclick="removeItem(${idx})" style="font-size:10px;padding:2px 8px;border:1px solid var(--border);border-radius:4px;background:none;cursor:pointer;color:var(--text-3);">Remove</button></td>
+  </tr>`).join('');
+}
+
+function addToReport() {
+  const unit  = document.getElementById('dmg-unit').value.trim();
+  const issue = document.getElementById('dmg-issue').value.trim();
+  const msgEl = document.getElementById('dmg-msg');
+  function showMsg(t, err) {
+    if (!msgEl) return;
+    msgEl.textContent = t; msgEl.style.color = err ? '#CC3030' : '#2A7A3A'; msgEl.style.display = 'inline';
+    setTimeout(() => { msgEl.style.display = 'none'; }, 3200);
+  }
+  if (!unit)  { showMsg('Please enter a unit.', true); return; }
+  if (!issue) { showMsg('Please describe the issue.', true); return; }
+  SESSION_ITEMS.push({
+    unit,
+    date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}),
+    code: document.getElementById('dmg-code').value.trim(),
+    itemdesc: document.getElementById('dmg-itemdesc').value.trim(),
+    issuetype: document.getElementById('dmg-issuetype').value,
+    issue,
+  });
+  renderSession();
+  ['dmg-unit','dmg-code','dmg-itemdesc','dmg-issuetype','dmg-issue'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  showMsg('Added to report.', false);
+}
+
+function removeItem(idx) {
+  SESSION_ITEMS.splice(idx, 1);
+  renderSession();
+}
+
+function clearAll() {
+  if (!confirm('Clear all items from this report?')) return;
+  SESSION_ITEMS = [];
+  renderSession();
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => { copyTextFallback(text); });
+  } else {
+    copyTextFallback(text);
+  }
+}
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+function showToast(html) {
+  const t = document.createElement('div');
+  t.innerHTML = html;
+  t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:14px 24px;border-radius:8px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.3);text-align:center;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+function copyReport() {
+  if (!SESSION_ITEMS.length) return;
+  const n = SESSION_ITEMS.length;
+  const dateStr = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  let text = S.reportName.toUpperCase() + ' · SERVICE REPORT\nDate: ' + dateStr + '\nTotal Items: ' + n + ' item' + (n !== 1 ? 's' : '') + '\n\n';
+  SESSION_ITEMS.forEach((item, i) => {
+    text += (i + 1) + '. Unit: ' + item.unit + '\n';
+    text += '   Item Code: ' + (item.code || '—') + '\n';
+    text += '   Item Des.: ' + (item.itemdesc || '—') + '\n';
+    text += '   Issue Type: ' + (item.issuetype || '—') + '\n';
+    text += '   Issue Description: "' + item.issue + '"\n\n';
+  });
+  const btn = document.getElementById('btn-copy');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => { btn.textContent = '✓ Copied'; setTimeout(() => { btn.innerHTML = '&#9112; Copy'; }, 2000); });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Copied'; setTimeout(() => { btn.innerHTML = '&#9112; Copy'; }, 2000);
+  }
+}
+
+function sendReport() {
+  if (!SESSION_ITEMS.length) { alert('No items to send.'); return; }
+  const n = SESSION_ITEMS.length;
+  const dateStr = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  const subject = S.reportName + ' Service Request - ' + dateStr + ' - ' + n + ' item' + (n !== 1 ? 's' : '');
+  let body = S.reportName.toUpperCase() + ' · SERVICE REPORT\nDate: ' + dateStr + '\nTotal Items: ' + n + ' item' + (n !== 1 ? 's' : '') + '\n\n';
+  SESSION_ITEMS.forEach((item, i) => {
+    body += (i + 1) + '. Unit: ' + item.unit + '\n';
+    body += '   Item Code: ' + (item.code || '—') + '\n';
+    body += '   Item Des.: ' + (item.itemdesc || '—') + '\n';
+    body += '   Issue Type: ' + (item.issuetype || '—') + '\n';
+    body += '   Issue Description: "' + item.issue + '"\n\n';
+  });
+  const email = typeof CONFIG !== 'undefined' ? CONFIG.notifyEmail : '';
+  const a = document.createElement('a');
+  a.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  a.click();
+}
+
+// ── SERVICE ORDER SCHEDULE (SO Link tab) ──
+// SO Status (far right of SO Link). Badge shades follow the container status ramp by stage.
+function renderSO() {
+  const tb = document.getElementById('so-tbody');
+  if (!tb) return;
+  const rows = (typeof SERVICE_ORDERS !== 'undefined') ? SERVICE_ORDERS : [];
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="12" style="padding:16px;text-align:center;color:var(--text-3);">No service orders.</td></tr>';
+    return;
+  }
+  const STAGE = { 'REQUESTED':'PROJ', 'CONFIRMED':'PROJ', 'IN PRODUCTION':'PROJ', 'EN ROUTE':'ENR', 'DELIVERED':'D', 'CLOSED':'D' };
+  tb.innerHTML = rows.map(o => {
+    const k = STAGE[o.sts];
+    const st = o.sts === 'CCM TO CONFIRM' ? 'background:#D01C1F;color:#fff;'   // in CCM's court
+             : (!k || k === 'PROJ') ? `background:transparent;border:1px solid ${PAL.projLine};color:${STXT.PROJ};`
+             : `background:${SCOLOR[k]};color:${STXT[k]};`;
+    const badge = `<span class="badge" style="${st}">${esc(o.sts)}</span>`;
+    const cls = o.sts === 'CLOSED' ? ' class="so-closed"' : o.sts === 'CCM TO CONFIRM' ? ' class="so-ccm"' : '';
+    return `<tr${cls}>` +
+      `<td class="so-num">${esc(o.so)}</td><td class="so-sts">${badge}</td><td>${esc(o.jo)}</td><td>${esc(o.desc)}</td><td>${esc(o.part)}</td>` +
+      `<td>${esc(o.reported)}</td><td>${esc(o.confirmed)}</td><td class="staff-col">${esc(o.ready)}</td><td>${esc(o.ship)}</td><td>${esc(o.ctnr)}</td>` +
+      `<td style="font-weight:700;">${esc(o.deliv)}</td><td>${esc(o.items)}</td></tr>`;
+  }).join('');
+}
+
+initUnitMap();
+initDatePill();
+renderDonut();
+renderPipeline();
+renderMetrics();
+renderTransitPerf();
+renderTable();
+renderSO();
+renderNextUp();
+renderMiniMatrix();
+setBldgDir(_bldgAsc);   // renders the matrix and syncs the toggle buttons
+initBldgPreview();
+applyStaff();           // restores internal view if it was on earlier this session
+initFloorLabel();
+renderSession();
+
+/* ══════════════════════ PRINT REPORT ══════════════════════
+   The matrix is scaled onto ONE sheet rather than tiled across several.
+   buildPrintMatrix() measures it, picks the smallest sheet that keeps the
+   scale readable, and returns that sheet's @page rule for printReport(). */
+
+/* Candidate sheets, smallest first. headroomPx reserves vertical space for the
+   page header, section title and status legend, which share the sheet. */
+// Orientation from Settings > Matrix print orientation (tall buildings = portrait).
+const PRINT_SHEETS = (S.printOrient === 'portrait') ? [
+  { name: 'letter portrait',   wMM: 201.9, hMM: 265.4,
+    css: '@page { size: 8.5in 11in; margin: 7mm; }' },
+  { name: 'tabloid portrait',  wMM: 265.4, hMM: 417.8,
+    css: '@page { size: 11in 17in; margin: 7mm; }' }
+] : [
+  { name: 'letter landscape',  wMM: 265.4, hMM: 201.9,
+    css: '@page { size: 11in 8.5in; margin: 7mm; }' },
+  { name: 'tabloid landscape', wMM: 417.8, hMM: 265.4,
+    css: '@page { size: 17in 11in; margin: 7mm; }' }
+];
+const PRINT_MIN_SCALE = 0.55;   // below this the unit cards stop being readable
+const PRINT_HEADROOM  = 155;    // px at 96dpi, for the header/title/legend
+                                // that share the sheet. Measured, not guessed:
+                                // 130 was ~75px short and cost a second page.
+
+const PRINT_PAGE = {
+  ctn : '@page { size: letter portrait; margin: 11mm 9mm; }',
+  bldg: PRINT_SHEETS[PRINT_SHEETS.length - 1].css,
+  all : '@page { size: letter portrait; margin: 11mm 9mm; }'
+};
+
+/* Returns the @page rule for the sheet it chose, or null if there is no matrix. */
+function buildPrintMatrix() {
+  const grid = document.getElementById('bldg-grid');
+  const src  = grid && grid.querySelector('table');
+  if (!src) return null;
+
+  const stale = document.getElementById('print-bldg');
+  if (stale) stale.remove();
+
+  /* The matrix panel is display:none whenever another tab is showing, and every
+     getBoundingClientRect() inside a hidden element returns 0 - which silently
+     produced a matrix clipped at the page edge. Reveal it off-screen to measure.
+     No width: absolute + shrink-to-fit gives the table its natural max-content
+     width; forcing one stretches the cells via the global table { width:100% }. */
+  const panel  = document.getElementById('bldg');
+  const hidden = panel && getComputedStyle(panel).display === 'none';
+  const saved  = hidden ? panel.getAttribute('style') : null;
+  if (hidden) {
+    panel.setAttribute('style',
+      'display:block!important;position:absolute;left:-10000px;top:0;');
+  }
+
+  const box = src.getBoundingClientRect();
+  /* '||' not a ternary: a hidden element measures 0, not undefined. */
+  const w = box.width  || 2784;
+  const h = box.height || 1561;
+
+  if (hidden) {
+    if (saved === null) panel.removeAttribute('style');
+    else panel.setAttribute('style', saved);
+  }
+
+  const px = function (mm) { return mm / 25.4 * 96; };
+  const fit = function (sheet) {
+    return Math.min(px(sheet.wMM) / w, (px(sheet.hMM) - PRINT_HEADROOM) / h, 1);
+  };
+
+  let sheet = PRINT_SHEETS[PRINT_SHEETS.length - 1];
+  let scale = fit(sheet);
+  for (let i = 0; i < PRINT_SHEETS.length; i++) {
+    const s = fit(PRINT_SHEETS[i]);
+    if (s >= PRINT_MIN_SCALE) { sheet = PRINT_SHEETS[i]; scale = s; break; }
+  }
+  if (!(scale > 0)) scale = 1;
+
+  const inner = src.cloneNode(true);          // keeps .bldg-matrix and every cell
+  inner.style.width           = w + 'px';
+  inner.style.transform       = 'scale(' + scale + ')';
+  inner.style.transformOrigin = 'top left';
+
+  const wrap = document.createElement('div');
+  wrap.className  = 'print-bm-scale';
+  wrap.style.width  = Math.ceil(w * scale) + 'px';
+  /* floor, not ceil: the fit is height-bound, so rounding up puts the box a
+     pixel over the page and costs a second blank sheet. */
+  wrap.style.height = Math.floor(h * scale) + 'px';
+  wrap.appendChild(inner);
+
+  const host = document.createElement('div');
+  host.id = 'print-bldg';
+  host.appendChild(wrap);
+  grid.appendChild(host);
+
+  return sheet.css;
+}
+
+/* mode: 'ctn' | 'bldg' | 'all' */
+function printReport(mode) {
+  mode = mode || 'all';
+  const wantCtn  = (mode !== 'bldg');
+  const wantBldg = (mode !== 'ctn');
+  const both     = wantCtn && wantBldg;
+
+  document.body.classList.toggle('print-ctn',  wantCtn);
+  document.body.classList.toggle('print-bldg', wantBldg);
+
+  const sc = document.getElementById('print-sec-ctn');
+  const sb = document.getElementById('print-sec-bldg');
+  if (sc) sc.textContent = (both ? 'Section 1 \u00b7 ' : '') + 'Container Schedule';
+  if (sb) sb.textContent = (both ? 'Section 2 \u00b7 ' : '') + 'Building Matrix';
+
+  const when = new Date().toLocaleString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit'
+  });
+  const w = document.getElementById('print-when');
+  const v = document.getElementById('print-view');
+  if (w) w.textContent = 'Printed ' + when;
+  if (v) v.textContent = (typeof STAFF !== 'undefined' && STAFF)
+    ? 'Internal view \u2014 all columns' : 'Client view';
+
+  /* Build first: the sheet the matrix needs decides the page size. */
+  let pageCss = PRINT_PAGE[mode] || PRINT_PAGE.all;
+  if (wantBldg) {
+    const chosen = buildPrintMatrix();
+    if (chosen && !wantCtn) pageCss = chosen;   // matrix-only print follows the matrix
+  }
+
+  /* Injected rather than a named @page rule - support for those is patchy, and
+     a rule appended here reliably beats the one in the stylesheet. */
+  let rule = document.getElementById('print-page-rule');
+  if (!rule) {
+    rule = document.createElement('style');
+    rule.id = 'print-page-rule';
+    document.head.appendChild(rule);
+  }
+  /* No @media print wrapper: see the note on the stylesheet's @page rule. */
+  rule.textContent = pageCss;
+
+  window.print();
+}
+
+/* Leaving the clone and the classes behind would double the matrix on screen. */
+window.addEventListener('afterprint', function () {
+  const host = document.getElementById('print-bldg');
+  if (host) host.remove();
+  document.body.classList.remove('print-ctn', 'print-bldg');
+});
+
+// PIN pop-up on phones. Moves the existing PIN field into a centred card with a
+// 16px font (iOS zooms on anything smaller) and Cancel / Unlock buttons. The check
+// itself is still staffTry(). Desktop keeps the small inline field. Wrapped in try
+// so a failure here can never break the rest of the page.
+(function () {
+  try {
+    const mq = window.matchMedia('(max-width: 700px), (pointer: coarse)');
+    const box = document.getElementById('staff-pin');
+    if (!box) return;
+    box.setAttribute('autocapitalize', 'characters');
+    box.setAttribute('autocorrect', 'off');
+    box.setAttribute('spellcheck', 'false');
+    box.setAttribute('enterkeyhint', 'go');
+    const home = box.parentNode, next = box.nextSibling;
+    const sh = document.createElement('div');
+    sh.id = 'pin-sheet';
+    sh.innerHTML = '<div class="ps-card"><div class="ps-slot"></div>' +
+      '<div class="ps-btns"><button type="button" class="ps-cancel" aria-label="Back" title="Back">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>' +
+      '<button type="button" class="ps-go">View</button></div></div>';
+    document.body.appendChild(sh);
+    const slot = sh.querySelector('.ps-slot');
+    const close = () => {
+      sh.classList.remove('open'); box.classList.remove('on'); box.value = ''; box.blur();
+      home.insertBefore(box, next);
+    };
+    sh.querySelector('.ps-cancel').addEventListener('click', close);
+    sh.addEventListener('click', e => { if (e.target === sh) close(); });
+    sh.querySelector('.ps-go').addEventListener('click', () => staffTry());
+    const orig = window.staffClick;
+    window.staffClick = function () {
+      if (STAFF || !mq.matches) return orig();
+      slot.appendChild(box);
+      sh.classList.add('open');
+      box.value = ''; box.classList.add('on'); box.focus();
+    };
+    // staffTry() drops the 'on' class after a correct PIN: close the card then.
+    new MutationObserver(() => {
+      if (sh.classList.contains('open') && STAFF) close();
+    }).observe(box, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) { /* keep the inline field */ }
+})();
+</script>
+</body>
+</html>
